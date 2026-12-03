@@ -147,3 +147,36 @@ jobs:
             --notes-file android/RELEASE_NOTES.md
           echo "Uploading to $tag"
           gh release upload "$tag" out/*.apk --clobber
+
+  # Test builds only: screenshots of every page on an emulator (no keys, no release).
+  screens:
+    needs: apk
+    if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: apks
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Find the APK
+        run: echo "APK=$(ls apks/*/*-x86_64.apk | head -1)" >> "$GITHUB_ENV"
+      - name: Screenshots on an Android 14 emulator
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android/screens.sh io.github.obamna1234.sevby ${{ env.APK }} screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: screens/
