@@ -4437,7 +4437,7 @@ class SevbyApp(_SevbyBase):
 
     def _add_spotify_job(self, url: str, name: str = "", folder: str = ""):
         m = re.search(r"(playlist|album)[/:]([a-zA-Z0-9]+)", url)
-        job = {"mode": "spotify", "out_dir": self.folder, "source": self.source.get(), "quality": "Standard (MP3)",
+        job = {"mode": "spotify", "out_dir": self.folder, "source": self.source.get(), **self._job_extras(),
                "url": url, "cid": self._client_id(), "secret": "", "songs": None,
                "name": name or T("Spotify playlist") + (f" …{m.group(2)[:6]}" if m else ""),
                "count": 0, "subfolder": True}
@@ -5106,13 +5106,13 @@ class SevbyApp(_SevbyBase):
                     self.spotify_setup()
                     return
                 self.queue.append({"mode": "spotify", "out_dir": self.folder, "source": self.source.get(),
-                                   "quality": "Standard (MP3)", "url": pl["url"], "cid": self._client_id(),
+                                   **self._job_extras(), "url": pl["url"], "cid": self._client_id(),
                                    "secret": "", "songs": None, "name": pl.get("name") or "Spotify playlist",
                                    "count": 0, "subfolder": True})
             else:
                 sub = sanitize_filename(pl.get("name") or "") or "Apple Music playlist"
                 self.queue.append({"mode": "apple", "out_dir": self.folder, "source": self.source.get(),
-                                   "quality": "Standard (MP3)", "url": pl["url"], "songs": None,
+                                   **self._job_extras(), "url": pl["url"], "songs": None,
                                    "name": pl.get("name") or "Apple Music playlist", "count": 0, "subfolder": sub})
             remember_playlist(pl["url"], pl.get("kind", "apple"), pl.get("name", ""), pl.get("folder", ""))
             added += 1
@@ -6256,9 +6256,13 @@ class SevbyApp(_SevbyBase):
     # running
     def _job_from_screen(self, out_dir: str) -> dict | None:
         base = sanitize_filename(self._loaded_name).strip(". ") if self._loaded_name else ""
-        return {"mode": "txt", "out_dir": out_dir, "source": self.source.get(), "quality": "Standard (MP3)",
-                "free_hq": False, "jamendo_id": "", "raw": "\n".join(self.items), "url": "", "cid": "",
+        return {"mode": "txt", "out_dir": out_dir, "source": self.source.get(), **self._job_extras(),
+                "raw": "\n".join(self.items), "url": "", "cid": "",
                 "secret": "", "songs": None, "name": base or T("Your list"), "count": len(self.items)}
+
+    def _job_extras(self) -> dict:
+        """Quality settings stored with every list (SEVBY HQ replaces this with its own)."""
+        return {"quality": "Standard (MP3)", "free_hq": False, "jamendo_id": ""}
 
     def start(self):
         if self.running:
@@ -6449,7 +6453,7 @@ class SevbyApp(_SevbyBase):
         cfg0 = load_config()
         opts = {"use_bc": source != "YouTube only", "use_yt": source != "Bandcamp only",
                 "use_sc": source != "Bandcamp only" and bool(job.get("soundcloud", cfg0.get("soundcloud", True))),
-                "free": False}
+                "free": bool(job.get("free_hq", False))}
         extras = {"lyrics": bool(cfg0.get("lyrics", False)), "even": bool(cfg0.get("even_volume", False)),
                   "layout": cfg0.get("layout") if cfg0.get("layout") in ("flat", "artist_album") else "flat",
                   "m3u": bool(cfg0.get("m3u", True))}
