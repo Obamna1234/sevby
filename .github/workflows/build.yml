@@ -36,7 +36,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y python3-tk
 
       # The ffmpeg download sites sometimes answer "429 Too Many Requests" (seen on macOS runners):
-      # try up to three times, a minute apart, before failing the build.
+      # try up to three times (waiting 1 then 2 minutes) before failing the build.
       - name: Get ffmpeg
         id: ffmpeg1
         continue-on-error: true
