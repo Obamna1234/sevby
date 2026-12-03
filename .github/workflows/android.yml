@@ -175,6 +175,7 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          profile: pixel_6
           script: bash android/screens.sh io.github.obamna1234.sevby ${{ env.APK }} screens
       - name: Put the pictures on the ci-screens branch
         run: |

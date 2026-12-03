@@ -41,6 +41,8 @@ PYLOT - Locke
 Nightstop - Streetwalker'" >/dev/null
 sleep 12
 shot 1_home
+adb shell input swipe 540 1500 540 700 300
+shot 1b_home_list
 tap_id "$pkg:id/nav_search"
 adb shell input text "black%ssheep"
 adb shell input keyevent 66
@@ -56,8 +58,11 @@ shot 5_saved
 tap_id "$pkg:id/nav_home"
 tap_id "$pkg:id/settingsBtn"
 shot 6_settings
-adb shell input swipe 500 1600 500 400 300
+adb shell input swipe 540 1800 540 500 400
 shot 7_settings_more
+adb shell input swipe 540 1800 540 300 400
+sleep 1
+shot 7b_settings_end
 tap_id "$pkg:id/themeLight"
 sleep 4
 shot 8_light

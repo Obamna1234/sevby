@@ -118,7 +118,9 @@
                     android:id="@+id/listTitle"
                     style="@style/SectionTitle"
                     android:layout_width="0dp"
-                    android:layout_weight="1" />
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
 
                 <Button
                     android:id="@+id/editList"

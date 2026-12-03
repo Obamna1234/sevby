@@ -30,19 +30,22 @@
 
             <TextView style="@style/PageTitle" android:layout_marginStart="4dp" android:text="@string/settings" />
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/modeGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleSelection="true">
 
-                <Button android:id="@+id/modeSimple" style="@style/SegButton" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:text="@string/simple" />
-                <Button android:id="@+id/modeNormal" style="@style/SegButton" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:text="@string/normal" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/modeGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <Button android:id="@+id/modeSimple" style="@style/SegButton" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/simple" />
+            <Button android:id="@+id/modeNormal" style="@style/SegButton" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/normal" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <TextView android:id="@+id/lang_groupTitle" style="@style/SectionTitle" android:text="@string/language" />
             <LinearLayout android:id="@+id/lang_group" android:layout_width="match_parent" android:layout_height="wrap_content"

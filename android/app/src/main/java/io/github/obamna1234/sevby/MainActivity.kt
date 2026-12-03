@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
+        prefs.uiMode = prefs.uiMode          // decide Simple / Normal once, before anything else is saved
         AppCompatDelegate.setDefaultNightMode(nightMode(prefs.theme))
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
