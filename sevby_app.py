@@ -5180,14 +5180,14 @@ class SevbyApp(_SevbyBase):
         self.browse_btn = pill_btn(r, T("Change"), self.browse_folder, "link", height=30)
         self.browse_btn.pack(side="right")
         r = self._srow(g, T("Where to look"), T("SoundCloud is tried last, only when the others have nothing"))
-        names = {T(lbl): val for val, lbl in self.SOURCE_CHOICES}
-        sv = ctk.StringVar(value=next(k for k, v in names.items() if v == self.source.get()))
-        self.source_seg = ctk.CTkSegmentedButton(g, values=list(names), variable=sv,
-                                                 command=lambda v: self._set_source(names[v]), selected_color=C_SEG,
-                                                 selected_hover_color=C_SEG_H, text_color=C_TEXT, unselected_color=C_SURFACE2,
-                                                 unselected_hover_color=C_SURFACE3, height=30, corner_radius=15)
-        self.source_seg.pack(fill="x", padx=16, pady=(0, 10))
-        self.source_radios = [self.source_seg]
+        # radio buttons, not a segmented bar: long translations stay readable
+        self.source_radios = []
+        for val, lbl in self.SOURCE_CHOICES:
+            rb = ctk.CTkRadioButton(g, text=T(lbl), variable=self.source, value=val,
+                                    command=lambda v=val: self._set_source(v), fg_color=C_ACCENT,
+                                    hover_color=C_ACCENT_H, text_color=C_TEXT)
+            rb.pack(anchor="w", padx=18, pady=(0, 8))
+            self.source_radios.append(rb)
         self._switch_row(g, T("Try SoundCloud last"), T("For songs that aren't on Bandcamp or YouTube"), "soundcloud",
                          True, after=self._update_folder_summary)
         self._switch_row(g, T("Playlist file for every list"), T("A .m3u8 file next to the songs, in list order"),

@@ -32,6 +32,11 @@ STEP_TEXTS = [  # shown by the desktop app while a song is worked on (passed thr
     "Checking the folder\u2026", "Searching Bandcamp\u2026", "Downloading from Bandcamp\u2026", "Looking up album info\u2026",
     "Searching YouTube\u2026", "Searching SoundCloud\u2026", "Evening out the volume\u2026", "Looking for lyrics\u2026",
     "Source", "Bandcamp + YouTube", "Bandcamp only", "YouTube only",
+    # SEVBY HQ's own settings (its window adds these)
+    "Audio quality", "Best available (M4A)", "Standard (MP3)",
+    "Best keeps YouTube's original audio (no re-encoding) as M4A; Standard converts everything to MP3 (plays on any device)",
+    "Jamendo + Internet Archive first", "Creative Commons copies, lossless (FLAC) when found. Off by default",
+    "Your own Jamendo Client ID (optional)", "From devportal.jamendo.com",
 ]
 
 
