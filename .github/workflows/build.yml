@@ -221,6 +221,34 @@ jobs:
             cp "$f" "../apks/SEVBY-${SEVBY_VERSION_NAME}-${abi}.apk"
           done
           ls -l ../apks
+      # Update test: install the previous releases on an Android 14 emulator, then this build over them.
+      # Blocks the release if Android would refuse the update (users would be stuck on the old version).
+      - name: Pick the releases to update from
+        if: steps.decide.outputs.go == 'true' && env.SEVBY_KEYSTORE != ''
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          latest=$(gh release list --limit 30 --json tagName,isDraft --jq '[.[] | select(.isDraft|not) | select(.tagName | startswith("android-") | not)][0].tagName // empty')
+          # v1.0.4 = the last release signed only with the original key (what most phones had before the key change)
+          echo "OLD_TAGS=$(printf '%s\n' v1.0.4 $latest | sort -u | tr '\n' ' ')" >> "$GITHUB_ENV"
+      - name: Enable KVM for the emulator
+        if: steps.decide.outputs.go == 'true' && env.SEVBY_KEYSTORE != ''
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Update test on an Android 14 emulator
+        if: steps.decide.outputs.go == 'true' && env.SEVBY_KEYSTORE != ''
+        uses: ReactiveCircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13 # v2.9.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android/update-test.sh io.github.obamna1234.sevby SEVBY apks/SEVBY-${{ steps.decide.outputs.version }}-x86_64.apk ${{ env.OLD_TAGS }}
       - name: Create the release (all OS)
         if: steps.decide.outputs.go == 'true'
         env:
