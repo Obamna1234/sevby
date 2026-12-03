@@ -38,6 +38,9 @@ class Prefs(context: Context) {
     var latestAppApk: String
         get() = sp.getString("latest_app_apk", "") ?: ""
         set(v) = sp.edit { putString("latest_app_apk", v) }
+    var latestAppSums: String
+        get() = sp.getString("latest_app_sums", "") ?: ""
+        set(v) = sp.edit { putString("latest_app_sums", v) }
     var latestAppPage: String
         get() = sp.getString("latest_app_page", "") ?: ""
         set(v) = sp.edit { putString("latest_app_page", v) }
