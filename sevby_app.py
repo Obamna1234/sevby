@@ -3139,6 +3139,8 @@ C_MUTED = ("#5D6764", "#9AA3A0")
 C_ACCENT = ("#0E9F55", "#34E58A")
 C_ACCENT_H = ("#0B8748", "#2BC474")
 C_ACCENT_DIM = ("#D7F3E3", "#1C3A2A")
+C_SEG = ("#A8E6C5", "#23824F")       # selected segment (readable with normal text in both themes)
+C_SEG_H = ("#93DDB6", "#1E7045")
 C_ON_ACCENT = ("#FFFFFF", "#06200F")
 C_ERR = ("#D23F3F", "#FF6B6B")
 C_ERR_BG = ("#C94A4A", "#C94A4A")
@@ -4393,8 +4395,8 @@ class SevbyApp(_SevbyBase):
         self.s_kinds = {T("Songs"): "song", T("Albums"): "album", T("Artists"): "artist"}
         self.s_kind = ctk.StringVar(value=T("Songs"))
         seg = ctk.CTkSegmentedButton(p, values=list(self.s_kinds), variable=self.s_kind, command=lambda _v: self.run_search(),
-                                     selected_color=C_ACCENT, selected_hover_color=C_ACCENT_H, unselected_color=C_SURFACE2,
-                                     unselected_hover_color=C_SURFACE3, text_color=(C_TEXT[0], C_TEXT[1]),
+                                     selected_color=C_SEG, selected_hover_color=C_SEG_H, text_color=C_TEXT, unselected_color=C_SURFACE2,
+                                     unselected_hover_color=C_SURFACE3,
                                      font=ctk.CTkFont(size=13, weight="bold"), height=34, corner_radius=17)
         seg.pack(anchor="w", pady=(14, 12))
         self.s_seg = seg
@@ -4892,7 +4894,7 @@ class SevbyApp(_SevbyBase):
         self.sv_tabs = {T("Recent"): "recent", T("Playlists"): "playlists", T("Failed"): "failed"}
         self.sv_tab = ctk.StringVar(value=T("Recent"))
         ctk.CTkSegmentedButton(p, values=list(self.sv_tabs), variable=self.sv_tab, command=lambda _v: self._refresh_saved(),
-                               selected_color=C_ACCENT, selected_hover_color=C_ACCENT_H, unselected_color=C_SURFACE2,
+                               selected_color=C_SEG, selected_hover_color=C_SEG_H, text_color=C_TEXT, unselected_color=C_SURFACE2,
                                unselected_hover_color=C_SURFACE3, font=ctk.CTkFont(size=13, weight="bold"), height=34,
                                corner_radius=17).pack(anchor="w", pady=(14, 8))
         self.sv_note = ctk.CTkLabel(p, text="", text_color=C_MUTED, anchor="w", wraplength=700, justify="left")
@@ -5045,8 +5047,8 @@ class SevbyApp(_SevbyBase):
         modes = {T("Simple"): "simple", T("Normal"): "normal"}
         mv = ctk.StringVar(value=T("Simple") if self.simple else T("Normal"))
         seg = ctk.CTkSegmentedButton(top, values=list(modes), variable=mv,
-                                     command=lambda v: self._set_ui_mode(modes[v]), selected_color=C_ACCENT,
-                                     selected_hover_color=C_ACCENT_H, unselected_color=C_SURFACE2,
+                                     command=lambda v: self._set_ui_mode(modes[v]), selected_color=C_SEG,
+                                     selected_hover_color=C_SEG_H, text_color=C_TEXT, unselected_color=C_SURFACE2,
                                      unselected_hover_color=C_SURFACE3, font=ctk.CTkFont(size=13, weight="bold"),
                                      height=32, corner_radius=16)
         seg.pack(side="right")
@@ -5082,8 +5084,8 @@ class SevbyApp(_SevbyBase):
         names = {T(lbl): val for val, lbl in self.SOURCE_CHOICES}
         sv = ctk.StringVar(value=next(k for k, v in names.items() if v == self.source.get()))
         self.source_seg = ctk.CTkSegmentedButton(g, values=list(names), variable=sv,
-                                                 command=lambda v: self._set_source(names[v]), selected_color=C_ACCENT,
-                                                 selected_hover_color=C_ACCENT_H, unselected_color=C_SURFACE2,
+                                                 command=lambda v: self._set_source(names[v]), selected_color=C_SEG,
+                                                 selected_hover_color=C_SEG_H, text_color=C_TEXT, unselected_color=C_SURFACE2,
                                                  unselected_hover_color=C_SURFACE3, height=30, corner_radius=15)
         self.source_seg.pack(fill="x", padx=16, pady=(0, 10))
         self.source_radios = [self.source_seg]
@@ -5097,7 +5099,7 @@ class SevbyApp(_SevbyBase):
             lay = {T("One folder"): "flat", T("Artist / Album"): "artist_album"}
             lv = ctk.StringVar(value=T("Artist / Album") if cfg.get("layout") == "artist_album" else T("One folder"))
             ctk.CTkSegmentedButton(g, values=list(lay), variable=lv, command=lambda v: self._set_cfg("layout", lay[v]),
-                                   selected_color=C_ACCENT, selected_hover_color=C_ACCENT_H,
+                                   selected_color=C_SEG, selected_hover_color=C_SEG_H, text_color=C_TEXT,
                                    unselected_color=C_SURFACE2, unselected_hover_color=C_SURFACE3, height=30,
                                    corner_radius=15).pack(fill="x", padx=16, pady=(0, 10))
             self._switch_row(g, T("Even out the volume"), T("Makes quiet and loud songs about the same (MP3s are "
@@ -5147,7 +5149,7 @@ class SevbyApp(_SevbyBase):
         cur = cfg.get("theme") if cfg.get("theme") in th.values() else "dark"
         tv = ctk.StringVar(value=next(k for k, v in th.items() if v == cur))
         ctk.CTkSegmentedButton(g, values=list(th), variable=tv, command=lambda v: self._set_theme(th[v]),
-                               selected_color=C_ACCENT, selected_hover_color=C_ACCENT_H, unselected_color=C_SURFACE2,
+                               selected_color=C_SEG, selected_hover_color=C_SEG_H, text_color=C_TEXT, unselected_color=C_SURFACE2,
                                unselected_hover_color=C_SURFACE3, height=30, corner_radius=15).pack(
             fill="x", padx=16, pady=(0, 12))
 
