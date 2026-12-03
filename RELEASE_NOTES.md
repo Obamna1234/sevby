@@ -1,13 +1,13 @@
-## What's new in v1.0.5
+## What's new in v1.0.6
 
-**Android – new signing key (security)**
-- SEVBY for Android is now signed with a new key. An old copy of the previous key may have been exposed on 1 November 2026, so it is being retired.
-- On **Android 9 and newer** this update installs over your current SEVBY as usual: no uninstall, your folder, settings and lists are kept. After that, only updates signed with the new key can replace your app.
-- On Android 7 and 8 nothing changes for you.
+**Android – fixes updating to the new signing key**
+- v1.0.5 introduced a new signing key, but a mistake in how it was set up made Android 9 and newer refuse the update ("App not installed"). v1.0.6 fixes that: it installs over **v1.0.4 or v1.0.5** as a normal update, keeping your folder, settings and lists. Nothing was lost – phones simply stayed on their version.
+- Every release is now tested on an Android emulator by installing the previous versions and updating over them, so this can't happen again.
+- After this update, only updates signed with the new key can replace your app; the old key can no longer be used to update it.
 - The app itself is the same as v1.0.4.
 
 **Windows / Linux / macOS**
-- No changes from v1.0.4 (the macOS build is now more reliable to produce).
+- No changes from v1.0.4.
 
 ---
 
