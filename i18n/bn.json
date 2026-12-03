@@ -338,5 +338,13 @@
  "Download %1$d song": "%1$dটি গান ডাউনলোড",
  "Download %1$d songs": "%1$dটি গান ডাউনলোড",
  "%1$d song added from %2$s": "%2$s থেকে %1$dটি গান যোগ হয়েছে",
- "%1$d songs added from %2$s": "%2$s থেকে %1$dটি গান যোগ হয়েছে"
+ "%1$d songs added from %2$s": "%2$s থেকে %1$dটি গান যোগ হয়েছে",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "হোমে Spotify, Apple Music বা SoundCloud লিংক যোগ করুন, তা এখানে দেখাবে।",
+ "SoundCloud link ✓": "SoundCloud লিংক ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Spotify, Apple Music বা SoundCloud-এর পাবলিক প্লেলিস্ট বা অ্যালবামের লিংক পেস্ট করুন।",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Spotify, Apple Music বা SoundCloud-এর পাবলিক প্লেলিস্ট বা অ্যালবামের লিংক পেস্ট করুন। অ্যাপে: শেয়ার → লিংক কপি।",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "এটি Spotify, Apple Music বা SoundCloud-এর প্লেলিস্ট বা অ্যালবামের লিংক নয়।",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Spotify, Apple Music বা SoundCloud-এর পাবলিক প্লেলিস্ট বা অ্যালবামের লিংক পেস্ট করুন (শেয়ার → লিংক কপি)।",
+ "Couldn't read that SoundCloud playlist. Is it public?": "ওই SoundCloud প্লেলিস্ট পড়া যায়নি। এটি কি পাবলিক?"
 }

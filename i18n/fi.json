@@ -338,5 +338,13 @@
  "Download %1$d song": "Lataa %1$d kappale",
  "Download %1$d songs": "Lataa %1$d kappaletta",
  "%1$d song added from %2$s": "%1$d kappale lisätty kohteesta %2$s",
- "%1$d songs added from %2$s": "%1$d kappaletta lisätty kohteesta %2$s"
+ "%1$d songs added from %2$s": "%1$d kappaletta lisätty kohteesta %2$s",
+ "SoundCloud link ✓": "SoundCloud-linkki ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Liitä julkisen Spotify-, Apple Music- tai SoundCloud -soittolistan tai -albumin linkki.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Liitä julkisen Spotify-, Apple Music- tai SoundCloud -soittolistan tai -albumin linkki. Sovelluksessa: Jaa → Kopioi linkki.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Tämä ei ole Spotify-, Apple Music- tai SoundCloud -soittolistan tai -albumin linkki.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Lisää Spotify-, Apple Music- tai SoundCloud -linkki Koti-sivulla, niin se näkyy tässä.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Liitä julkisen Spotify-, Apple Music- tai SoundCloud -soittolistan tai -albumin linkki (Jaa → Kopioi linkki).",
+ "Couldn't read that SoundCloud playlist. Is it public?": "SoundCloud-soittolistaa ei voitu lukea. Onko se julkinen?"
 }

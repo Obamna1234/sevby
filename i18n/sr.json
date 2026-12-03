@@ -338,5 +338,13 @@
  "Download %1$d song": "Преузми %1$d песму",
  "Download %1$d songs": "Преузми песме (%1$d)",
  "%1$d song added from %2$s": "%1$d песма додана из %2$s",
- "%1$d songs added from %2$s": "Додане песме из %2$s: %1$d"
+ "%1$d songs added from %2$s": "Додане песме из %2$s: %1$d",
+ "SoundCloud link ✓": "Веза SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Налепи јавну везу на плејлисту или албум са Spotify-ја, Apple Music-а или SoundCloud-а.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Налепи јавну везу на плејлисту или албум са Spotify-ја, Apple Music-а или SoundCloud-а. У апликацији: Дели → Копирај везу.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "То није веза на плејлисту или албум на Spotify-ју, Apple Music-у или SoundCloud-у.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Додај везу са Spotify-ја, Apple Music-а или SoundCloud-а на Почетној и појавит ће се овде.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Налепи јавну везу на плејлисту или албум са Spotify-ја, Apple Music-а или SoundCloud-а (Дели → Копирај везу).",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Није могуће прочитати ту SoundCloud плејлисту. Да ли је јавна?"
 }

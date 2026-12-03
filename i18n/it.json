@@ -338,5 +338,13 @@
  "Download %1$d song": "Scarica %1$d brano",
  "Download %1$d songs": "Scarica %1$d brani",
  "%1$d song added from %2$s": "%1$d brano aggiunto da %2$s",
- "%1$d songs added from %2$s": "%1$d brani aggiunti da %2$s"
+ "%1$d songs added from %2$s": "%1$d brani aggiunti da %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Incolla il link di una playlist o di un album pubblico di Spotify, Apple Music o SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Incolla il link di una playlist o di un album pubblico di Spotify, Apple Music o SoundCloud. Nell'app: Condividi → Copia link.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Questo non è un link a una playlist o un album di Spotify, Apple Music o SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Aggiungi un link Spotify, Apple Music o SoundCloud nella Home e comparirà qui.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Incolla il link di una playlist o di un album pubblico di Spotify, Apple Music o SoundCloud (Condividi → Copia link).",
+ "SoundCloud link ✓": "Link SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Impossibile leggere quella playlist SoundCloud. È pubblica?"
 }

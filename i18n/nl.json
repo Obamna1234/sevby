@@ -338,5 +338,13 @@
  "Download %1$d song": "%1$d nummer downloaden",
  "Download %1$d songs": "%1$d nummers downloaden",
  "%1$d song added from %2$s": "%1$d nummer toegevoegd uit %2$s",
- "%1$d songs added from %2$s": "%1$d nummers toegevoegd uit %2$s"
+ "%1$d songs added from %2$s": "%1$d nummers toegevoegd uit %2$s",
+ "SoundCloud link ✓": "SoundCloud-link ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Plak een openbare link naar een Spotify-, Apple Music- of SoundCloud-playlist of -album.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Plak een openbare link naar een Spotify-, Apple Music- of SoundCloud-playlist of -album. In de app: Delen → Link kopiëren.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Dat is geen link naar een Spotify-, Apple Music- of SoundCloud-playlist of -album.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Voeg op Start een Spotify-, Apple Music- of SoundCloud-link toe en hij verschijnt hier.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Plak een openbare link naar een Spotify-, Apple Music- of SoundCloud-playlist of -album (Delen → Link kopiëren).",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Kan die SoundCloud-playlist niet lezen. Is hij openbaar?"
 }

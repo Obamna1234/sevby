@@ -338,5 +338,13 @@
  "Download %1$d song": "%1$d dal letöltése",
  "Download %1$d songs": "%1$d dal letöltése",
  "%1$d song added from %2$s": "%1$d dal hozzáadva innen: %2$s",
- "%1$d songs added from %2$s": "%1$d dal hozzáadva innen: %2$s"
+ "%1$d songs added from %2$s": "%1$d dal hozzáadva innen: %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Illessz be egy nyilvános Spotify, Apple Music vagy SoundCloud lejátszásilista- vagy albumlinket.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Illessz be egy nyilvános Spotify, Apple Music vagy SoundCloud lejátszásilista- vagy albumlinket. Az appban: Megosztás → Link másolása.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Ez nem Spotify, Apple Music vagy SoundCloud lejátszásilista- vagy albumlink.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Illessz be egy nyilvános Spotify, Apple Music vagy SoundCloud lejátszásilista- vagy albumlinket (Megosztás → Link másolása).",
+ "SoundCloud link ✓": "SoundCloud-link ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Adj hozzá egy Spotify-, Apple Music- vagy SoundCloud-linket a Kezdőlapon, és itt megjelenik.",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Nem sikerült beolvasni ezt a SoundCloud-lejátszási listát. Nyilvános?"
 }

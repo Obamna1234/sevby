@@ -338,5 +338,13 @@
  "Download %1$d song": "%1$d گانا ڈاؤن لوڈ کریں",
  "Download %1$d songs": "گانے ڈاؤن لوڈ کریں (%1$d)",
  "%1$d song added from %2$s": "%2$s سے %1$d گانا شامل ہوا",
- "%1$d songs added from %2$s": "%2$s سے گانے شامل ہوئے: %1$d"
+ "%1$d songs added from %2$s": "%2$s سے گانے شامل ہوئے: %1$d",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Spotify، Apple Music یا SoundCloud کی عوامی پلے لسٹ یا البم کا لنک پیسٹ کریں۔",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Spotify، Apple Music یا SoundCloud کی عوامی پلے لسٹ یا البم کا لنک پیسٹ کریں۔ ایپ میں: شیئر ← لنک کاپی کریں۔",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "یہ Spotify، Apple Music یا SoundCloud کی پلے لسٹ یا البم کا لنک نہیں ہے۔",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "ہوم پر Spotify، Apple Music یا SoundCloud لنک شامل کریں اور وہ یہاں دکھائی دے گا۔",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Spotify، Apple Music یا SoundCloud کی عوامی پلے لسٹ یا البم کا لنک پیسٹ کریں (شیئر ← لنک کاپی کریں)۔",
+ "SoundCloud link ✓": "SoundCloud لنک ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "وہ SoundCloud پلے لسٹ پڑھی نہیں جا سکی۔ کیا یہ عوامی ہے؟"
 }

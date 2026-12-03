@@ -338,5 +338,13 @@
  "Download %1$d song": "Завантажити %1$d пісню",
  "Download %1$d songs": "Завантажити пісні (%1$d)",
  "%1$d song added from %2$s": "Додано %1$d пісню з %2$s",
- "%1$d songs added from %2$s": "Додано пісень з %2$s: %1$d"
+ "%1$d songs added from %2$s": "Додано пісень з %2$s: %1$d",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Вставте публічне посилання на плейлист або альбом Spotify, Apple Music чи SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Вставте публічне посилання на плейлист або альбом Spotify, Apple Music чи SoundCloud. У застосунку: Поділитися → Копіювати посилання.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Це не посилання на плейлист або альбом Spotify, Apple Music чи SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Додайте посилання Spotify, Apple Music чи SoundCloud на Головній, і воно з'явиться тут.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Вставте публічне посилання на плейлист або альбом Spotify, Apple Music чи SoundCloud (Поділитися → Копіювати посилання).",
+ "SoundCloud link ✓": "Посилання SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Не вдалося прочитати цей плейлист SoundCloud. Він публічний?"
 }

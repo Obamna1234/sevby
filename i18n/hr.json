@@ -338,5 +338,13 @@
  "Download %1$d song": "Preuzmi %1$d pjesmu",
  "Download %1$d songs": "Preuzmi pjesme (%1$d)",
  "%1$d song added from %2$s": "%1$d pjesma dodana iz %2$s",
- "%1$d songs added from %2$s": "Dodane pjesme iz %2$s: %1$d"
+ "%1$d songs added from %2$s": "Dodane pjesme iz %2$s: %1$d",
+ "SoundCloud link ✓": "Poveznica SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Zalijepi javnu poveznicu na playlistu ili album sa Spotifyja, Apple Musica ili SoundClouda.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Zalijepi javnu poveznicu na playlistu ili album sa Spotifyja, Apple Musica ili SoundClouda. U aplikaciji: Dijeli → Kopiraj poveznicu.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "To nije poveznica na playlistu ili album na Spotifyju, Apple Musicu ili SoundCloudu.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Dodaj poveznicu sa Spotifyja, Apple Musica ili SoundClouda na Početnoj i pojavit će se ovdje.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Zalijepi javnu poveznicu na playlistu ili album sa Spotifyja, Apple Musica ili SoundClouda (Dijeli → Kopiraj poveznicu).",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Nije moguće pročitati tu SoundCloud playlistu. Je li javna?"
 }

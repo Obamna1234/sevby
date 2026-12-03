@@ -338,5 +338,13 @@
  "Download %1$d song": "Λήψη %1$d τραγουδιού",
  "Download %1$d songs": "Λήψη %1$d τραγουδιών",
  "%1$d song added from %2$s": "Προστέθηκε %1$d τραγούδι από %2$s",
- "%1$d songs added from %2$s": "Προστέθηκαν %1$d τραγούδια από %2$s"
+ "%1$d songs added from %2$s": "Προστέθηκαν %1$d τραγούδια από %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Επικολλήστε δημόσιο σύνδεσμο playlist ή άλμπουμ από Spotify, Apple Music ή SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Επικολλήστε δημόσιο σύνδεσμο playlist ή άλμπουμ από Spotify, Apple Music ή SoundCloud. Στην εφαρμογή: Κοινοποίηση → Αντιγραφή συνδέσμου.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Αυτός δεν είναι σύνδεσμος playlist ή άλμπουμ Spotify, Apple Music ή SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Προσθέστε έναν σύνδεσμο Spotify, Apple Music ή SoundCloud στην Αρχική και θα εμφανιστεί εδώ.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Επικολλήστε δημόσιο σύνδεσμο playlist ή άλμπουμ από Spotify, Apple Music ή SoundCloud (Κοινοποίηση → Αντιγραφή συνδέσμου).",
+ "SoundCloud link ✓": "Σύνδεσμος SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Δεν ήταν δυνατή η ανάγνωση αυτής της playlist SoundCloud. Είναι δημόσια;"
 }

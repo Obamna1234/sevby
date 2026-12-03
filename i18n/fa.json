@@ -338,5 +338,13 @@
  "Download %1$d song": "بارگیری %1$d آهنگ",
  "Download %1$d songs": "بارگیری %1$d آهنگ",
  "%1$d song added from %2$s": "%1$d آهنگ از %2$s اضافه شد",
- "%1$d songs added from %2$s": "%1$d آهنگ از %2$s اضافه شد"
+ "%1$d songs added from %2$s": "%1$d آهنگ از %2$s اضافه شد",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "پیوند عمومی یک فهرست پخش یا آلبوم Spotify، Apple Music یا SoundCloud را جای‌گذاری کنید.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "پیوند عمومی یک فهرست پخش یا آلبوم Spotify، Apple Music یا SoundCloud را جای‌گذاری کنید. در برنامه: اشتراک‌گذاری ← کپی پیوند.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "این پیوند فهرست پخش یا آلبوم Spotify، Apple Music یا SoundCloud نیست.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "یک پیوند Spotify، Apple Music یا SoundCloud در خانه اضافه کنید تا اینجا نمایش داده شود.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "پیوند عمومی یک فهرست پخش یا آلبوم Spotify، Apple Music یا SoundCloud را جای‌گذاری کنید (اشتراک‌گذاری ← کپی پیوند).",
+ "SoundCloud link ✓": "پیوند SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "خواندن آن فهرست پخش SoundCloud ممکن نشد. آیا عمومی است؟"
 }

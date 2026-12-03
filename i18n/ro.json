@@ -338,5 +338,13 @@
  "Download %1$d song": "Descarcă %1$d melodie",
  "Download %1$d songs": "Descarcă melodiile (%1$d)",
  "%1$d song added from %2$s": "%1$d melodie adăugată din %2$s",
- "%1$d songs added from %2$s": "Melodii adăugate din %2$s: %1$d"
+ "%1$d songs added from %2$s": "Melodii adăugate din %2$s: %1$d",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Lipește linkul public al unui playlist sau album Spotify, Apple Music ori SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Lipește linkul public al unui playlist sau album Spotify, Apple Music ori SoundCloud. În aplicație: Distribuie → Copiază linkul.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Acesta nu e un link de playlist sau album Spotify, Apple Music ori SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Adaugă un link Spotify, Apple Music sau SoundCloud în Acasă și va apărea aici.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Lipește linkul public al unui playlist sau album Spotify, Apple Music ori SoundCloud (Distribuie → Copiază linkul).",
+ "SoundCloud link ✓": "Link SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Playlistul SoundCloud nu a putut fi citit. Este public?"
 }

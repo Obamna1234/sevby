@@ -338,5 +338,13 @@
  "Jamendo + Internet Archive first": "Önce Jamendo + Internet Archive",
  "Creative Commons copies, lossless (FLAC) when found. Off by default": "Creative Commons kopyalar, bulunursa kayıpsız (FLAC). Varsayılan olarak kapalı",
  "Your own Jamendo Client ID (optional)": "Kendi Jamendo Client ID'niz (isteğe bağlı)",
- "From devportal.jamendo.com": "devportal.jamendo.com adresinden"
+ "From devportal.jamendo.com": "devportal.jamendo.com adresinden",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Herkese açık bir Spotify, Apple Music veya SoundCloud çalma listesi ya da albüm bağlantısı yapıştırın.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Herkese açık bir Spotify, Apple Music veya SoundCloud çalma listesi ya da albüm bağlantısı yapıştırın. Uygulamada: Paylaş → Bağlantıyı kopyala.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Bu bir Spotify, Apple Music veya SoundCloud çalma listesi ya da albüm bağlantısı değil.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Ana Sayfa'da bir Spotify, Apple Music veya SoundCloud bağlantısı ekleyin, burada görünür.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Herkese açık bir Spotify, Apple Music veya SoundCloud çalma listesi ya da albüm bağlantısı yapıştırın (Paylaş → Bağlantıyı kopyala).",
+ "SoundCloud link ✓": "SoundCloud bağlantısı ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Bu SoundCloud çalma listesi okunamadı. Herkese açık mı?"
 }

@@ -338,5 +338,13 @@
  "Download %1$d song": "Изтегляне на %1$d песен",
  "Download %1$d songs": "Изтегляне на %1$d песни",
  "%1$d song added from %2$s": "%1$d песен е добавена от %2$s",
- "%1$d songs added from %2$s": "%1$d песни са добавени от %2$s"
+ "%1$d songs added from %2$s": "%1$d песни са добавени от %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Поставете публична връзка към плейлист или албум в Spotify, Apple Music или SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Поставете публична връзка към плейлист или албум в Spotify, Apple Music или SoundCloud. В приложението: Споделяне → Копиране на връзката.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Това не е връзка към плейлист или албум в Spotify, Apple Music или SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Добавете връзка от Spotify, Apple Music или SoundCloud в Начало и тя ще се покаже тук.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Поставете публична връзка към плейлист или албум в Spotify, Apple Music или SoundCloud (Споделяне → Копиране на връзката).",
+ "SoundCloud link ✓": "Връзка от SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Плейлистът от SoundCloud не може да бъде прочетен. Публичен ли е?"
 }

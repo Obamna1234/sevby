@@ -338,5 +338,13 @@
  "Download %1$d song": "下载 %1$d 首歌",
  "Download %1$d songs": "下载 %1$d 首歌",
  "%1$d song added from %2$s": "已从 %2$s 添加 %1$d 首歌",
- "%1$d songs added from %2$s": "已从 %2$s 添加 %1$d 首歌"
+ "%1$d songs added from %2$s": "已从 %2$s 添加 %1$d 首歌",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "粘贴 Spotify、Apple Music 或 SoundCloud 的公开歌单或专辑链接。",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "粘贴 Spotify、Apple Music 或 SoundCloud 的公开歌单或专辑链接。在应用中：分享 → 复制链接。",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "这不是 Spotify、Apple Music 或 SoundCloud 的歌单或专辑链接。",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "在首页添加 Spotify、Apple Music 或 SoundCloud 链接后，它会显示在这里。",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "粘贴 Spotify、Apple Music 或 SoundCloud 的公开歌单或专辑链接（分享 → 复制链接）。",
+ "SoundCloud link ✓": "SoundCloud 链接 ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "无法读取该 SoundCloud 歌单。它是公开的吗？"
 }

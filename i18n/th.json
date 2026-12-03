@@ -338,5 +338,13 @@
  "Download %1$d song": "ดาวน์โหลด %1$d เพลง",
  "Download %1$d songs": "ดาวน์โหลด %1$d เพลง",
  "%1$d song added from %2$s": "เพิ่ม %1$d เพลงจาก %2$s แล้ว",
- "%1$d songs added from %2$s": "เพิ่ม %1$d เพลงจาก %2$s แล้ว"
+ "%1$d songs added from %2$s": "เพิ่ม %1$d เพลงจาก %2$s แล้ว",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "วางลิงก์สาธารณะของเพลย์ลิสต์หรืออัลบั้มจาก Spotify Apple Music หรือ SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "วางลิงก์สาธารณะของเพลย์ลิสต์หรืออัลบั้มจาก Spotify Apple Music หรือ SoundCloud ในแอป: แชร์ → คัดลอกลิงก์",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "นี่ไม่ใช่ลิงก์เพลย์ลิสต์หรืออัลบั้มของ Spotify Apple Music หรือ SoundCloud",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "เพิ่มลิงก์ Spotify Apple Music หรือ SoundCloud ที่หน้าแรก แล้วจะแสดงที่นี่",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "วางลิงก์สาธารณะของเพลย์ลิสต์หรืออัลบั้มจาก Spotify Apple Music หรือ SoundCloud (แชร์ → คัดลอกลิงก์)",
+ "SoundCloud link ✓": "ลิงก์ SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "อ่านเพลย์ลิสต์ SoundCloud นั้นไม่ได้ เป็นแบบสาธารณะหรือไม่?"
 }

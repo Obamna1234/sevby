@@ -338,5 +338,13 @@
  "Download %1$d song": "Stiahnuť %1$d skladbu",
  "Download %1$d songs": "Stiahnuť skladby (%1$d)",
  "%1$d song added from %2$s": "Pridaná %1$d skladba z %2$s",
- "%1$d songs added from %2$s": "Pridané skladby z %2$s: %1$d"
+ "%1$d songs added from %2$s": "Pridané skladby z %2$s: %1$d",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Vložte verejný odkaz na playlist alebo album zo Spotify, Apple Music či SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Vložte verejný odkaz na playlist alebo album zo Spotify, Apple Music či SoundCloud. V aplikácii: Zdieľať → Kopírovať odkaz.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "To nie je odkaz na playlist ani album v Spotify, Apple Music alebo SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Pridajte odkaz zo Spotify, Apple Music alebo SoundCloud na stránke Domov a zobrazí sa tu.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Vložte verejný odkaz na playlist alebo album zo Spotify, Apple Music či SoundCloud (Zdieľať → Kopírovať odkaz).",
+ "SoundCloud link ✓": "Odkaz SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Tento playlist zo SoundCloudu sa nedá prečítať. Je verejný?"
 }

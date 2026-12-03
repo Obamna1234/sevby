@@ -338,5 +338,13 @@
  "Download %1$d song": "%1$d Song herunterladen",
  "Download %1$d songs": "%1$d Songs herunterladen",
  "%1$d song added from %2$s": "%1$d Song aus %2$s hinzugefügt",
- "%1$d songs added from %2$s": "%1$d Songs aus %2$s hinzugefügt"
+ "%1$d songs added from %2$s": "%1$d Songs aus %2$s hinzugefügt",
+ "SoundCloud link ✓": "SoundCloud-Link ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Füge einen öffentlichen Spotify-, Apple-Music- oder SoundCloud-Link zu einer Playlist oder einem Album ein.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Füge einen öffentlichen Spotify-, Apple-Music- oder SoundCloud-Link zu einer Playlist oder einem Album ein. In der App: Teilen → Link kopieren.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Das ist kein Spotify-, Apple-Music- oder SoundCloud-Link zu einer Playlist oder einem Album.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Füge auf Start einen Spotify-, Apple-Music- oder SoundCloud-Link hinzu, dann erscheint er hier.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Füge einen öffentlichen Spotify-, Apple-Music- oder SoundCloud-Link zu einer Playlist oder einem Album ein (Teilen → Link kopieren).",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Diese SoundCloud-Playlist konnte nicht gelesen werden. Ist sie öffentlich?"
 }

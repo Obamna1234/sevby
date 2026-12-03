@@ -338,5 +338,13 @@
  "Download %1$d song": "Tải %1$d bài hát",
  "Download %1$d songs": "Tải %1$d bài hát",
  "%1$d song added from %2$s": "Đã thêm %1$d bài hát từ %2$s",
- "%1$d songs added from %2$s": "Đã thêm %1$d bài hát từ %2$s"
+ "%1$d songs added from %2$s": "Đã thêm %1$d bài hát từ %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Dán liên kết công khai của playlist hoặc album Spotify, Apple Music hay SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Dán liên kết công khai của playlist hoặc album Spotify, Apple Music hay SoundCloud. Trong ứng dụng: Chia sẻ → Sao chép liên kết.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Đó không phải liên kết playlist hay album Spotify, Apple Music hoặc SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Thêm liên kết Spotify, Apple Music hoặc SoundCloud ở Trang chủ và nó sẽ hiện ở đây.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Dán liên kết công khai của playlist hoặc album Spotify, Apple Music hay SoundCloud (Chia sẻ → Sao chép liên kết).",
+ "SoundCloud link ✓": "Liên kết SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Không đọc được playlist SoundCloud đó. Playlist có công khai không?"
 }

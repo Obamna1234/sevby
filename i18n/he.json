@@ -338,5 +338,13 @@
  "Download %1$d song": "הורדת שיר %1$d",
  "Download %1$d songs": "הורדת %1$d שירים",
  "%1$d song added from %2$s": "נוסף שיר %1$d מ-%2$s",
- "%1$d songs added from %2$s": "נוספו %1$d שירים מ-%2$s"
+ "%1$d songs added from %2$s": "נוספו %1$d שירים מ-%2$s",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "הוסיפו קישור Spotify, Apple Music או SoundCloud בדף הבית והוא יופיע כאן.",
+ "SoundCloud link ✓": "קישור SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "הדביקו קישור ציבורי לפלייליסט או לאלבום ב-Spotify, ב-Apple Music או ב-SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "הדביקו קישור ציבורי לפלייליסט או לאלבום ב-Spotify, ב-Apple Music או ב-SoundCloud. באפליקציה: שיתוף ← העתקת קישור.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "זה לא קישור לפלייליסט או לאלבום ב-Spotify, ב-Apple Music או ב-SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "הדביקו קישור ציבורי לפלייליסט או לאלבום ב-Spotify, ב-Apple Music או ב-SoundCloud (שיתוף ← העתקת קישור).",
+ "Couldn't read that SoundCloud playlist. Is it public?": "לא ניתן לקרוא את הפלייליסט הזה ב-SoundCloud. האם הוא ציבורי?"
 }

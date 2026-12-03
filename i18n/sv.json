@@ -338,5 +338,13 @@
  "Download %1$d song": "Ladda ner %1$d låt",
  "Download %1$d songs": "Ladda ner %1$d låtar",
  "%1$d song added from %2$s": "%1$d låt tillagd från %2$s",
- "%1$d songs added from %2$s": "%1$d låtar tillagda från %2$s"
+ "%1$d songs added from %2$s": "%1$d låtar tillagda från %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Klistra in en offentlig länk till en spellista eller ett album på Spotify, Apple Music eller SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Klistra in en offentlig länk till en spellista eller ett album på Spotify, Apple Music eller SoundCloud. I appen: Dela → Kopiera länk.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Det är ingen länk till en spellista eller ett album på Spotify, Apple Music eller SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Klistra in en offentlig länk till en spellista eller ett album på Spotify, Apple Music eller SoundCloud (Dela → Kopiera länk).",
+ "SoundCloud link ✓": "SoundCloud-länk ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Lägg till en Spotify-, Apple Music- eller SoundCloud-länk på Hem så visas den här.",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Kunde inte läsa den SoundCloud-spellistan. Är den offentlig?"
 }

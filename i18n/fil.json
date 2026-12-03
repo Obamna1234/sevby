@@ -338,5 +338,13 @@
  "Download %1$d song": "I-download ang %1$d kanta",
  "Download %1$d songs": "I-download ang %1$d kanta",
  "%1$d song added from %2$s": "%1$d kanta ang naidagdag mula sa %2$s",
- "%1$d songs added from %2$s": "%1$d kanta ang naidagdag mula sa %2$s"
+ "%1$d songs added from %2$s": "%1$d kanta ang naidagdag mula sa %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "I-paste ang pampublikong link ng playlist o album sa Spotify, Apple Music o SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "I-paste ang pampublikong link ng playlist o album sa Spotify, Apple Music o SoundCloud. Sa app: Ibahagi → Kopyahin ang link.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Hindi iyan link ng playlist o album sa Spotify, Apple Music o SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Magdagdag ng link ng Spotify, Apple Music o SoundCloud sa Home at lalabas ito dito.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "I-paste ang pampublikong link ng playlist o album sa Spotify, Apple Music o SoundCloud (Ibahagi → Kopyahin ang link).",
+ "SoundCloud link ✓": "Link ng SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Hindi mabasa ang SoundCloud playlist na iyon. Pampubliko ba ito?"
 }

@@ -338,5 +338,13 @@
  "Download %1$d song": "Unduh %1$d lagu",
  "Download %1$d songs": "Unduh %1$d lagu",
  "%1$d song added from %2$s": "%1$d lagu ditambahkan dari %2$s",
- "%1$d songs added from %2$s": "%1$d lagu ditambahkan dari %2$s"
+ "%1$d songs added from %2$s": "%1$d lagu ditambahkan dari %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Tempel tautan publik playlist atau album Spotify, Apple Music atau SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Tempel tautan publik playlist atau album Spotify, Apple Music atau SoundCloud. Di aplikasi: Bagikan → Salin tautan.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Itu bukan tautan playlist atau album Spotify, Apple Music atau SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Tambahkan tautan Spotify, Apple Music atau SoundCloud di Beranda dan tautan itu akan muncul di sini.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Tempel tautan publik playlist atau album Spotify, Apple Music atau SoundCloud (Bagikan → Salin tautan).",
+ "SoundCloud link ✓": "Tautan SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "Tidak bisa membaca playlist SoundCloud itu. Apakah playlist itu publik?"
 }

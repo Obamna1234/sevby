@@ -338,5 +338,13 @@
  "Download %1$d song": "Baixa %1$d cançó",
  "Download %1$d songs": "Baixa %1$d cançons",
  "%1$d song added from %2$s": "%1$d cançó afegida de %2$s",
- "%1$d songs added from %2$s": "%1$d cançons afegides de %2$s"
+ "%1$d songs added from %2$s": "%1$d cançons afegides de %2$s",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Enganxa l'enllaç públic d'una llista o d'un àlbum de Spotify, Apple Music o SoundCloud.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Enganxa l'enllaç públic d'una llista o d'un àlbum de Spotify, Apple Music o SoundCloud. A l'app: Comparteix → Copia l'enllaç.",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Això no és un enllaç de llista ni d'àlbum de Spotify, Apple Music o SoundCloud.",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "Afegeix un enllaç de Spotify, Apple Music o SoundCloud a Inici i apareixerà aquí.",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Enganxa l'enllaç públic d'una llista o d'un àlbum de Spotify, Apple Music o SoundCloud (Comparteix → Copia l'enllaç).",
+ "SoundCloud link ✓": "Enllaç de SoundCloud ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "No s'ha pogut llegir aquesta llista de SoundCloud. És pública?"
 }

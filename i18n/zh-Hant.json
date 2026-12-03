@@ -338,5 +338,13 @@
  "Download %1$d song": "下載 %1$d 首歌",
  "Download %1$d songs": "下載 %1$d 首歌",
  "%1$d song added from %2$s": "已從 %2$s 新增 %1$d 首歌",
- "%1$d songs added from %2$s": "已從 %2$s 新增 %1$d 首歌"
+ "%1$d songs added from %2$s": "已從 %2$s 新增 %1$d 首歌",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "貼上 Spotify、Apple Music 或 SoundCloud 的公開歌單或專輯連結。",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "貼上 Spotify、Apple Music 或 SoundCloud 的公開歌單或專輯連結。在應用中：分享 → 複製連結。",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "這不是 Spotify、Apple Music 或 SoundCloud 的歌單或專輯連結。",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "在首頁新增 Spotify、Apple Music 或 SoundCloud 連結後，它會顯示在這裡。",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "貼上 Spotify、Apple Music 或 SoundCloud 的公開歌單或專輯連結（分享 → 複製連結）。",
+ "SoundCloud link ✓": "SoundCloud 連結 ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "無法讀取該 SoundCloud 歌單。它是公開的嗎？"
 }

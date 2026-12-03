@@ -338,5 +338,13 @@
  "Download %1$d song": "%1$d 曲をダウンロード",
  "Download %1$d songs": "%1$d 曲をダウンロード",
  "%1$d song added from %2$s": "%2$s から %1$d 曲を追加しました",
- "%1$d songs added from %2$s": "%2$s から %1$d 曲を追加しました"
+ "%1$d songs added from %2$s": "%2$s から %1$d 曲を追加しました",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link.": "Spotify、Apple Music または SoundCloud の公開プレイリストかアルバムのリンクを貼り付けてください。",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link. In the app: Share → Copy link.": "Spotify、Apple Music または SoundCloud の公開プレイリストかアルバムのリンクを貼り付けてください。アプリで：共有 → リンクをコピー。",
+ "That isn't a Spotify, Apple Music or SoundCloud playlist or album link.": "Spotify、Apple Music または SoundCloud のプレイリストやアルバムのリンクではありません。",
+ "Add a Spotify, Apple Music or SoundCloud link on Home and it appears here.": "ホームで Spotify、Apple Music か SoundCloud のリンクを追加すると、ここに表示されます。",
+ "Paste a public Spotify, Apple Music or SoundCloud playlist or album link (Share → Copy link).": "Spotify、Apple Music または SoundCloud の公開プレイリストかアルバムのリンクを貼り付けてください（共有 → リンクをコピー）。",
+ "SoundCloud link ✓": "SoundCloud のリンク ✓",
+ "Spotify · Apple Music · SoundCloud": "Spotify · Apple Music · SoundCloud",
+ "Couldn't read that SoundCloud playlist. Is it public?": "その SoundCloud プレイリストを読み込めませんでした。公開されていますか？"
 }
