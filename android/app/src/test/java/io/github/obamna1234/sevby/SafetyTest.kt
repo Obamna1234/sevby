@@ -44,7 +44,9 @@ class SafetyTest {
     @Test fun updaterOnlyOffersGitHubDownloads() {
         assertNull(AppUpdateData.newest(release("v9.9.9", "x-arm64-v8a.apk" to "http://github.com/a/b/releases/download/x.apk"), listOf("arm64-v8a")))
         assertNull(AppUpdateData.newest(release("v9.9.9", "x-arm64-v8a.apk" to "https://evil.example/x-arm64-v8a.apk"), listOf("arm64-v8a")))
-        assertTrue(AppUpdateData.isGitHubDownload("https://github.com/Obamna1234/sevby-hq/releases/download/v0.10.3-beta/a.apk"))
+        assertTrue(AppUpdateData.isGitHubDownload(AppUpdateData.RELEASE_DL + "v0.10.3-beta/a.apk"))
+        assertFalse(AppUpdateData.isGitHubDownload("https://github.com/someone-else/sevby/releases/download/v9/a.apk"))
+        assertFalse(AppUpdateData.isGitHubDownload(AppUpdateData.RELEASE_DL + "../../../x/releases/download/a.apk"))
         assertFalse(AppUpdateData.isGitHubDownload("javascript:alert(1)"))
     }
 }
