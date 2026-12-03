@@ -2379,9 +2379,11 @@ def _process_song(song: str, out_dir: str, opts: dict, state: dict, say, step=la
     if typed_safe.lower() in state.setdefault("seen", set()):
         return {"status": "dup", "source": None, "note": "listed twice"}
     step("Checking the folder\u2026")
-    if existing_song(out_dir, typed_safe):
+    tree = state.setdefault("tree", {})
+    found = find_in_tree(out_dir, typed_safe, tree)
+    if found:
         state.setdefault("seen", set()).add(typed_safe.lower())
-        return {"status": "skip", "source": None, "note": "already downloaded"}
+        return {"status": "skip", "source": None, "note": "already downloaded", "path": found}
     # file name = the official spelling (Apple Music), however the line was typed
     song = canonical_line(song)
     safe = sanitize_filename(song)
@@ -2391,8 +2393,9 @@ def _process_song(song: str, out_dir: str, opts: dict, state: dict, say, step=la
     state["seen"].add(key)
     state["seen"].add(typed_safe.lower())
 
-    if existing_song(out_dir, safe):
-        return {"status": "skip", "source": None, "note": "already downloaded"}
+    found = find_in_tree(out_dir, safe, tree)
+    if found:
+        return {"status": "skip", "source": None, "note": "already downloaded", "path": found}
 
     # 1. Bandcamp
     bc_note = ""
@@ -2443,8 +2446,17 @@ def _process_song(song: str, out_dir: str, opts: dict, state: dict, say, step=la
                     "note": "YouTube" + (f" \u00b7 {extra}" if extra else "") + bc_note}
         if STOP_EVENT.is_set():
             return {"status": "fail", "source": None, "note": "stopped"}
-        return {"status": "fail", "source": None,
-                "note": "not found on YouTube" if "not on" in bc_note or not opts.get("use_bc") else "couldn't be downloaded"}
+        yt_note = "not found on YouTube" if "not on" in bc_note or not opts.get("use_bc") else "couldn't be downloaded"
+        # 3. SoundCloud, last
+        if opts.get("use_sc"):
+            step("Searching SoundCloud\u2026")
+            if download_soundcloud_mp3(song, out_dir, say):
+                return {"status": "ok", "source": "SoundCloud", "path": existing_song(out_dir, safe) or "",
+                        "note": "SoundCloud" + bc_note}
+            if STOP_EVENT.is_set():
+                return {"status": "fail", "source": None, "note": "stopped"}
+            yt_note += " or SoundCloud"
+        return {"status": "fail", "source": None, "note": yt_note}
     if opts.get("use_bc"):
         return {"status": "fail", "source": None, "note": bc_note.strip(" ()") or "not on Bandcamp"}
     return {"status": "fail", "source": None, "note": "no source selected"}
@@ -2489,6 +2501,628 @@ else:
 
     class _SevbyBase(ctk.CTk):
         pass
+
+
+
+# -- 1.1: catalogue search, 30-second previews, SoundCloud, lyrics, playlists, folder layout ----------
+# Everything here is optional on top of the download pipeline above: a failure in any of it never stops a song.
+
+_COVER_HOSTS = (".mzstatic.com", ".dzcdn.net", ".deezer.com", ".sndcdn.com")
+_PREVIEW_HOSTS = (".mzstatic.com", ".itunes.apple.com", ".apple.com", ".dzcdn.net", ".deezer.com")
+MAX_PREVIEW_BYTES = 8 * 1024 * 1024
+
+
+def _host_ok(url: str, suffixes: tuple) -> bool:
+    """https only, and the host must end with one of the given suffixes."""
+    try:
+        p = urllib.parse.urlparse(url or "")
+    except ValueError:
+        return False
+    host = (p.hostname or "").lower()
+    return p.scheme == "https" and bool(host) and any(host == s.lstrip(".") or host.endswith(s) for s in suffixes)
+
+
+def _art(url: str, size: int = 600) -> str:
+    return re.sub(r"/\d+x\d+bb\.", f"/{size}x{size}bb.", url) if url else ""
+
+
+def _cat_item(r: dict) -> dict | None:
+    """One iTunes search / lookup result as a small dict the window can show."""
+    kind = r.get("wrapperType") or r.get("kind")
+    if kind == "track" or r.get("kind") == "song":
+        title = clean_title(r.get("trackName") or "")
+        artist = (r.get("artistName") or "").strip()
+        if not title or not artist:
+            return None
+        return {
+            "kind": "song", "id": r.get("trackId"), "title": title, "artist": artist,
+            "album": re.sub(r"\s-\s(Single|EP)\s*$", "", r.get("collectionName") or "", flags=re.I).strip(),
+            "year": (r.get("releaseDate") or "")[:4], "seconds": (r.get("trackTimeMillis") or 0) / 1000.0,
+            "track": r.get("trackNumber") or 0, "track_total": r.get("trackCount") or 0,
+            "cover": _art(r.get("artworkUrl100") or ""), "preview": r.get("previewUrl") or "",
+            "collection_id": r.get("collectionId"), "artist_id": r.get("artistId"),
+            "explicit": r.get("trackExplicitness") == "explicit",
+        }
+    if kind == "collection":
+        name = (r.get("collectionName") or "").strip()
+        if not name:
+            return None
+        return {
+            "kind": "album", "id": r.get("collectionId"),
+            "title": re.sub(r"\s-\s(Single|EP)\s*$", "", name, flags=re.I).strip(),
+            "single": bool(re.search(r"\s-\s(Single|EP)\s*$", name, re.I)),
+            "artist": (r.get("artistName") or "").strip(), "year": (r.get("releaseDate") or "")[:4],
+            "count": r.get("trackCount") or 0, "cover": _art(r.get("artworkUrl100") or ""),
+            "artist_id": r.get("artistId"),
+        }
+    if kind == "artist":
+        name = (r.get("artistName") or "").strip()
+        return {"kind": "artist", "id": r.get("artistId"), "title": name, "artist": name,
+                "genre": r.get("primaryGenreName") or ""} if name else None
+    return None
+
+
+def _itunes_api(path: str, params: dict) -> list[dict]:
+    """GET itunes.apple.com/<path>?params in the user's country, then the US. Returns the raw results."""
+    cc = _device_country()
+    for country in ([cc, "US"] if cc != "US" else ["US"]):
+        q = urllib.parse.urlencode({**params, "country": country})
+        data = _free_json(f"https://itunes.apple.com/{path}?{q}")
+        res = (data or {}).get("results") or []
+        if res:
+            return [r for r in res if isinstance(r, dict)]
+    return []
+
+
+def catalog_search(term: str, kind: str = "song", limit: int = 30) -> list[dict]:
+    """Songs, albums or artists from Apple's catalogue (no account needed). Looser than the download match:
+    any word order, no ' - ' needed."""
+    term = re.sub(r"\s+[-–—]\s+", " ", (term or "").strip())[:200]
+    if not term:
+        return []
+    entity = {"song": "song", "album": "album", "artist": "musicArtist"}.get(kind, "song")
+    out, seen = [], set()
+    for r in _itunes_api("search", {"term": term, "media": "music", "entity": entity, "limit": max(1, min(limit, 50))}):
+        it = _cat_item(r)
+        if not it or it["kind"] != kind:
+            continue
+        key = (it["kind"], _alnum(it["artist"]), _alnum(it["title"]), it.get("album", ""))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(it)
+    return out
+
+
+def catalog_album(collection_id) -> tuple[dict | None, list[dict]]:
+    """An album and its songs, in order."""
+    try:
+        cid = int(collection_id)
+    except (TypeError, ValueError):
+        return None, []
+    album, songs = None, []
+    for r in _itunes_api("lookup", {"id": cid, "entity": "song", "limit": 200}):
+        it = _cat_item(r)
+        if not it:
+            continue
+        if it["kind"] == "album":
+            album = it
+        elif it["kind"] == "song":
+            songs.append(it)
+    songs.sort(key=lambda s: (s.get("disc") or 0, s.get("track") or 0))
+    return album, songs
+
+
+def catalog_artist_albums(artist_id) -> list[dict]:
+    try:
+        aid = int(artist_id)
+    except (TypeError, ValueError):
+        return []
+    albums = [it for it in (_cat_item(r) for r in _itunes_api("lookup", {"id": aid, "entity": "album", "limit": 100}))
+              if it and it["kind"] == "album"]
+    albums.sort(key=lambda a: (a.get("single", False), -(int(a["year"]) if (a.get("year") or "").isdigit() else 0)))
+    return albums
+
+
+def catalog_line(item: dict) -> str:
+    """'Artist - Title' for a catalogue song, and its details remembered so the tags come out right."""
+    line = f"{item['artist']} - {item['title']}"
+    SONG_META[line] = {k: v for k, v in {
+        "title": item["title"], "artist": item["artist"], "album": item.get("album") or None,
+        "year": item.get("year") or None, "track": item.get("track") or None,
+        "track_total": item.get("track_total") or None, "duration": item.get("seconds") or None,
+        "cover_url": item.get("cover") or None,
+    }.items() if v}
+    return line
+
+
+def deezer_preview(artist: str, title: str) -> str:
+    """A 30-second preview from Deezer when Apple has none (no account needed)."""
+    q = urllib.parse.urlencode({"q": f'artist:"{artist}" track:"{clean_title(title)}"', "limit": 10})
+    data = _free_json("https://api.deezer.com/search?" + q)
+    for r in (data or {}).get("data") or []:
+        if not isinstance(r, dict):
+            continue
+        ra = _alnum(((r.get("artist") or {}).get("name")) or "")
+        if _title_match(r.get("title") or "", title) and ra and any(a in ra or ra in a for a in artists_of(artist)):
+            url = r.get("preview") or ""
+            if _host_ok(url, _PREVIEW_HOSTS):
+                return url
+    return ""
+
+
+class PreviewPlayer:
+    """Plays one 30-second preview at a time. Decoding is done by the bundled ffmpeg, playback by miniaudio.
+    Every method is safe to call from the window; nothing here can stop a download."""
+
+    RATE, CH = 44100, 2
+
+    def __init__(self):
+        self._device = None
+        self._token = 0
+        self.key = None          # what is playing (e.g. a catalogue id)
+        self.progress = 0.0      # 0..1
+        self.error = ""
+
+    @staticmethod
+    def available() -> bool:
+        try:
+            import miniaudio  # noqa: F401
+            return True
+        except Exception:
+            return False
+
+    def play(self, url: str, key, on_change=lambda: None, artist: str = "", title: str = ""):
+        self.stop()
+        self._token += 1
+        token = self._token
+        self.key, self.progress, self.error = key, 0.0, ""
+        on_change()
+        threading.Thread(target=self._run, args=(url, token, on_change, artist, title), daemon=True).start()
+
+    def _run(self, url, token, on_change, artist, title):
+        try:
+            import miniaudio
+            if not _host_ok(url, _PREVIEW_HOSTS) and artist and title:
+                url = deezer_preview(artist, title)
+            if not _host_ok(url, _PREVIEW_HOSTS):
+                raise RuntimeError("no preview for this song")
+            req = urllib.request.Request(url, headers={"User-Agent": _FREE_UA})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = r.read(MAX_PREVIEW_BYTES + 1)
+            if len(data) > MAX_PREVIEW_BYTES:
+                raise RuntimeError("preview too large")
+            flags = 0x08000000 if os.name == "nt" else 0
+            p = subprocess.run([ffmpeg_path(), "-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-t", "31",
+                                "-f", "s16le", "-ac", str(self.CH), "-ar", str(self.RATE), "pipe:1"],
+                               input=data, capture_output=True, timeout=60, creationflags=flags)
+            pcm = p.stdout or b""
+            if p.returncode != 0 or len(pcm) < 4:
+                raise RuntimeError("couldn't read the preview")
+            from array import array
+            samples = array("h")
+            samples.frombytes(pcm[: len(pcm) - len(pcm) % 2])
+            if token != self._token:
+                return
+            total = len(samples) // self.CH
+            player = self
+
+            def stream():
+                frames = yield b""
+                pos = 0
+                while pos < total and token == player._token:
+                    chunk = samples[pos * player.CH:(pos + frames) * player.CH]
+                    pos += frames
+                    player.progress = min(1.0, pos / total)
+                    frames = yield chunk
+                if token == player._token:
+                    player.progress, player.key = 1.0, None
+                    on_change()
+
+            dev = miniaudio.PlaybackDevice(output_format=miniaudio.SampleFormat.SIGNED16, nchannels=self.CH,
+                                           sample_rate=self.RATE)
+            gen = stream()
+            next(gen)
+            dev.start(gen)
+            self._device = dev
+        except Exception as e:
+            if token == self._token:
+                self.error = str(e) or "preview unavailable"
+                self.key = None
+                on_change()
+
+    def stop(self):
+        self._token += 1
+        dev, self._device = self._device, None
+        self.key = None
+        if dev is not None:
+            try:
+                dev.close()
+            except Exception:
+                pass
+
+
+# -- SoundCloud: the last source (via yt-dlp) ----------------------------------------------------------
+
+def search_soundcloud_candidates(query: str, n: int = 8) -> list[dict]:
+    if yt_dlp is None:
+        return []
+    opts = {"quiet": True, "no_warnings": True, "logger": _QuietLogger(), "no_color": True,
+            "extract_flat": True, "skip_download": True, "socket_timeout": 30}
+    for _attempt in range(2):
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(f"scsearch{n}:{query}", download=False)
+            return [e for e in (info or {}).get("entries") or []
+                    if e and _host_ok(e.get("url") or e.get("webpage_url") or "", (".soundcloud.com",))]
+        except Exception:
+            if STOP_EVENT.is_set():
+                return []
+            time.sleep(2)
+    return []
+
+
+def download_soundcloud_mp3(query: str, out_dir: str, log) -> bool:
+    """Last resort after Bandcamp and YouTube. Stricter than YouTube: the title must match and the artist must
+    be named in the title or be the uploader, so random re-uploads and DJ mixes are skipped."""
+    safe = sanitize_filename(query)
+    if _already_exists(out_dir, safe):
+        return True
+    meta = dict(meta_for(query))
+    artist = meta.get("artist") or _split_query(query)[0]
+    title = meta.get("title") or _split_query(query)[1]
+    if not artist or not title:
+        log("  SoundCloud: needs 'Artist - Title' to be sure of the match")
+        return False
+    tw, aw = set(_words(clean_title(title))), set(_words(artist))
+    ranked = []
+    for e in search_soundcloud_candidates(f"{artist} {clean_title(title)}"):
+        et = e.get("title") or ""
+        up = e.get("uploader") or e.get("channel") or ""
+        if not tw or len(tw & set(_words(et))) / len(tw) < 0.75:
+            continue
+        if not aw or len(aw & set(_words(et + " " + up))) / len(aw) < 0.5:
+            continue
+        if version_set(et) - version_set(title):
+            continue  # a remix / live / cover that wasn't asked for
+        ranked.append(e)
+    if not ranked:
+        log("  SoundCloud: no matching upload")
+        return False
+    for e in ranked[:2]:
+        url = e.get("url") or e.get("webpage_url")
+        log(f"  SoundCloud match: {e.get('title')} — {e.get('uploader') or ''}")
+        ok, err = _download(url, out_dir, safe, allow_cookies=False, log=log, embed=False)
+        if ok:
+            _finalize_youtube(out_dir, safe, _LAST_INFO.get("info"), meta, log)
+            log(f"  OK (SoundCloud) → {safe}.mp3")
+            return True
+        if STOP_EVENT.is_set():
+            return False
+        log(f"  SoundCloud download failed: {err}")
+    return False
+
+
+# -- Fix one failed song with a link the user pastes ---------------------------------------------------
+
+_LINK_HOSTS = {
+    "YouTube": ("youtube.com", ".youtube.com", "youtu.be"),
+    "Bandcamp": (".bandcamp.com",),
+    "SoundCloud": ("soundcloud.com", ".soundcloud.com"),
+}
+
+
+def link_source(url: str) -> str:
+    """'YouTube' / 'Bandcamp' / 'SoundCloud' for a pasted https link to one of those sites, else ''."""
+    url = (url or "").strip()
+    try:
+        p = urllib.parse.urlparse(url)
+    except ValueError:
+        return ""
+    host = (p.hostname or "").lower()
+    if p.scheme != "https" or not host or len(url) > 500 or any(c.isspace() for c in url):
+        return ""
+    for name, hosts in _LINK_HOSTS.items():
+        if any(host == h.lstrip(".") or host.endswith(h) if h.startswith(".") else host == h for h in hosts):
+            return name
+    return ""
+
+
+def download_from_link(url: str, song: str, out_dir: str, log) -> dict:
+    """Download one song from a link the user chose. Same file name and tags as a normal download."""
+    src = link_source(url)
+    if not src:
+        return {"status": "fail", "note": "only YouTube, Bandcamp or SoundCloud links (https)"}
+    safe = sanitize_filename(song)
+    old = existing_song(out_dir, safe)
+    if old:
+        return {"status": "skip", "source": src, "note": "already downloaded", "path": old}
+    os.makedirs(out_dir, exist_ok=True)
+    meta = dict(meta_for(song))
+    ok, err = _download(url, out_dir, safe, allow_cookies=False, log=log, embed=(src == "Bandcamp"))
+    if not ok:
+        return {"status": "fail", "note": err or "download failed"}
+    if src == "Bandcamp":
+        retag_bandcamp(out_dir, safe, song)
+    else:
+        _finalize_youtube(out_dir, safe, _LAST_INFO.get("info"), meta, log)
+    return {"status": "ok", "source": src, "note": f"{src} (your link)", "path": existing_song(out_dir, safe) or ""}
+
+
+# -- Lyrics from LRCLIB (free, no account) -------------------------------------------------------------
+
+def fetch_lyrics(artist: str, title: str, album: str = "", seconds: float | None = None) -> tuple[str, str]:
+    """(synced LRC text, plain text) or ('', '')."""
+    if not artist or not title:
+        return "", ""
+    params = {"artist_name": artist, "track_name": clean_title(title)}
+    if album:
+        params["album_name"] = album
+    if seconds:
+        params["duration"] = int(round(seconds))
+    tries = [f"https://lrclib.net/api/get?{urllib.parse.urlencode(params)}"]
+    tries.append("https://lrclib.net/api/search?" + urllib.parse.urlencode(
+        {"artist_name": artist, "track_name": clean_title(title)}))
+    for url in tries:
+        data = _free_json(url)
+        rows = data if isinstance(data, list) else ([data] if isinstance(data, dict) else [])
+        for r in rows:
+            if not isinstance(r, dict) or r.get("instrumental"):
+                continue
+            if not _title_match(r.get("trackName") or "", title):
+                continue
+            ra = _alnum(r.get("artistName") or "")
+            if not ra or not any(a in ra or ra in a for a in artists_of(artist)):
+                continue
+            if seconds and r.get("duration") and abs(float(r["duration"]) - seconds) > 8:
+                continue
+            synced = str(r.get("syncedLyrics") or "")[:200_000]
+            plain = str(r.get("plainLyrics") or "")[:200_000]
+            if synced or plain:
+                return synced, plain
+    return "", ""
+
+
+def embed_lyrics(path: str, synced: str, plain: str) -> bool:
+    """Lyrics into the file (synced LRC text where available, which Poweramp / Musicolet / foobar show in time)
+    plus a .lrc file next to it for players that only read those."""
+    text = synced or plain
+    if not text or not os.path.isfile(path):
+        return False
+    try:
+        ext = os.path.splitext(path)[1].lower()
+        if ext == ".mp3":
+            from mutagen.id3 import ID3, USLT, ID3NoHeaderError
+            try:
+                tags = ID3(path)
+            except ID3NoHeaderError:
+                tags = ID3()
+            tags.delall("USLT")
+            tags.add(USLT(encoding=3, lang="eng", desc="", text=text))
+            tags.save(path, v2_version=3)
+        elif ext == ".m4a":
+            from mutagen.mp4 import MP4
+            f = MP4(path)
+            f["\xa9lyr"] = [text]
+            f.save()
+        elif ext == ".flac":
+            from mutagen.flac import FLAC
+            f = FLAC(path)
+            f["LYRICS"] = [text]
+            f.save()
+        else:
+            return False
+        if synced:
+            with open(os.path.splitext(path)[0] + ".lrc", "w", encoding="utf-8") as fh:
+                fh.write(synced)
+        return True
+    except Exception:
+        return False
+
+
+def add_lyrics(path: str, song: str, log) -> None:
+    tags = read_tags(path)
+    artist = tags.get("artist") or meta_for(song).get("artist") or ""
+    title = tags.get("title") or meta_for(song).get("title") or ""
+    synced, plain = fetch_lyrics(artist, title, tags.get("album") or "", _file_seconds(path))
+    if embed_lyrics(path, synced, plain):
+        log("  Lyrics added" + (" (synced)" if synced else ""))
+    else:
+        log("  No lyrics found")
+
+
+# -- Even volume (optional): one pass of ffmpeg's loudnorm, MP3s only ----------------------------------
+
+def normalize_loudness(path: str, log) -> bool:
+    """Re-encode an MP3 at about the same loudness as streaming services (-14 LUFS). Tags and cover are kept.
+    The original stays untouched unless the new file was written completely."""
+    if not path.lower().endswith(".mp3") or not os.path.isfile(path):
+        return False
+    tmp = path[:-4] + ".sevby-tmp.mp3"
+    flags = 0x08000000 if os.name == "nt" else 0
+    try:
+        r = subprocess.run(
+            [ffmpeg_path(), "-hide_banner", "-loglevel", "error", "-y", "-i", path, "-map", "0:a", "-map", "0:v?",
+             "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "libmp3lame", "-q:a", "0",
+             "-map_metadata", "0", "-id3v2_version", "3", "-write_id3v1", "1", tmp],
+            capture_output=True, timeout=600, creationflags=flags)
+        if r.returncode == 0 and os.path.getsize(tmp) >= MIN_BYTES:
+            try:  # ffmpeg drops lyrics frames: carry them over
+                from mutagen.id3 import ID3
+                frames = ID3(path).getall("USLT")
+                if frames:
+                    t = ID3(tmp)
+                    for f in frames:
+                        t.add(f)
+                    t.save(tmp, v2_version=3)
+            except Exception:
+                pass
+            os.replace(tmp, path)
+            log("  Volume evened out")
+            return True
+    except Exception:
+        pass
+    try:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    except OSError:
+        pass
+    log("  (couldn't even out the volume; kept as downloaded)")
+    return False
+
+
+# -- Folder layout: everything in one folder (default) or Artist / Album sub-folders -------------------
+
+def layout_dir(out_dir: str, path: str) -> str:
+    """Where a finished song goes in the Artist / Album layout."""
+    tags = read_tags(path)
+    artist = sanitize_filename(tags.get("album_artist") or tags.get("artist") or "") or "Unknown Artist"
+    album = sanitize_filename(tags.get("album") or "") or "Singles"
+    return os.path.join(out_dir, artist, album)
+
+
+def move_into_layout(out_dir: str, path: str) -> str:
+    """Move a finished song (and its .lrc) into Artist / Album. Returns the new path (or the old one)."""
+    try:
+        dest_dir = layout_dir(out_dir, path)
+        os.makedirs(dest_dir, exist_ok=True)
+        dest = os.path.join(dest_dir, os.path.basename(path))
+        if os.path.exists(dest):
+            return path
+        os.replace(path, dest)
+        lrc = os.path.splitext(path)[0] + ".lrc"
+        if os.path.isfile(lrc):
+            os.replace(lrc, os.path.splitext(dest)[0] + ".lrc")
+        return dest
+    except OSError:
+        return path
+
+
+def find_in_tree(out_dir: str, safe: str, index: dict | None = None) -> str | None:
+    """A finished copy of the song in the folder or two levels below (Artist / Album)."""
+    p = existing_song(out_dir, safe)
+    if p:
+        return p
+    if index is None:
+        index = {}
+    if out_dir not in index:
+        names: dict = {}
+        try:
+            for a in os.scandir(out_dir):
+                if not a.is_dir():
+                    continue
+                for b in os.scandir(a.path):
+                    if not b.is_dir():
+                        continue
+                    for f in os.scandir(b.path):
+                        if f.is_file():
+                            names.setdefault(f.name.lower(), f.path)
+        except OSError:
+            pass
+        index[out_dir] = names
+    names = index[out_dir]
+    for ext in ("mp3", "m4a", "flac"):
+        hit = names.get(f"{safe}.{ext}".lower())
+        if hit and os.path.isfile(hit):
+            try:
+                if os.path.getsize(hit) >= MIN_BYTES:
+                    return hit
+            except OSError:
+                pass
+    return None
+
+
+# -- Playlist files and failed-song lists --------------------------------------------------------------
+
+def write_m3u(out_dir: str, name: str, paths: list[str]) -> str | None:
+    """A playlist file next to the songs, in list order (UTF-8 .m3u8, paths relative to the playlist)."""
+    paths = [p for p in paths if p and os.path.isfile(p)]
+    if not paths:
+        return None
+    fname = (sanitize_filename(name) or "Playlist") + ".m3u8"
+    dest = os.path.join(out_dir, fname)
+    lines = ["#EXTM3U"]
+    for p in paths:
+        tags = read_tags(p)
+        secs = _file_seconds(p)
+        label = " - ".join(x for x in (tags.get("artist"), tags.get("title")) if x) or os.path.splitext(os.path.basename(p))[0]
+        lines.append(f"#EXTINF:{int(secs or -1)},{label}")
+        rel = os.path.relpath(p, out_dir)
+        lines.append(rel.replace(os.sep, "/"))
+    try:
+        tmp = dest + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n".join(lines) + "\n")
+        os.replace(tmp, dest)
+        return dest
+    except OSError:
+        return None
+
+
+def failed_text(items: list[tuple]) -> str:
+    """The failed songs, one 'Artist - Title' per line (ready to import again)."""
+    seen, out = set(), []
+    for it in items:
+        song = it[0] if isinstance(it, (list, tuple)) else str(it)
+        if song and song.lower() not in seen:
+            seen.add(song.lower())
+            out.append(song)
+    return "\n".join(out) + ("\n" if out else "")
+
+
+# -- Playlist links: Spotify or Apple Music, and saved playlists for Sync ------------------------------
+
+def link_kind(text: str) -> str:
+    """'spotify' / 'apple' for a playlist or album link pasted on its own, else ''."""
+    t = (text or "").strip()
+    if not t or "\n" in t or len(t) > 500:
+        return ""
+    if re.match(r"^https://open\.spotify\.com/(intl-[a-z]+/)?(playlist|album)/[A-Za-z0-9]+", t):
+        return "spotify"
+    if re.match(r"^https?://(embed\.)?music\.apple\.com/", t):
+        return "apple"
+    return ""
+
+
+def saved_playlists() -> list[dict]:
+    return [p for p in (load_config().get("saved_playlists") or []) if isinstance(p, dict) and p.get("url")]
+
+
+def remember_playlist(url: str, kind: str, name: str, folder: str) -> None:
+    """Keep a playlist link for 'Sync' (at most 50; the newest first)."""
+    with _CONFIG_LOCK:
+        cfg = load_config()
+        items = [p for p in (cfg.get("saved_playlists") or []) if isinstance(p, dict) and p.get("url") != url]
+        items.insert(0, {"url": url, "kind": kind, "name": (name or "Playlist")[:120], "folder": folder,
+                         "last_sync": time.strftime("%Y-%m-%d %H:%M")})
+        cfg["saved_playlists"] = items[:50]
+        save_config(cfg)
+
+
+def forget_playlist(url: str) -> None:
+    with _CONFIG_LOCK:
+        cfg = load_config()
+        cfg["saved_playlists"] = [p for p in (cfg.get("saved_playlists") or []) if isinstance(p, dict) and p.get("url") != url]
+        save_config(cfg)
+
+
+# -- Test sources (Settings) ---------------------------------------------------------------------------
+
+def test_sources() -> list[tuple[str, bool, str]]:
+    """Quick live check of every place SEVBY looks. [(name, ok, detail)]"""
+    out = []
+    try:
+        r = search_bandcamp("Kataklysm - The Black Sheep")
+        out.append(("Bandcamp", bool(r.get("found")) or not r.get("error"), r.get("error") or "search works"))
+    except Exception as e:
+        out.append(("Bandcamp", False, str(e)))
+    yt = search_youtube_candidates("Kataklysm The Black Sheep", 3)
+    out.append(("YouTube", bool(yt), "search works" if yt else "no results (update the downloader?)"))
+    sc = search_soundcloud_candidates("lofi hip hop", 3)
+    out.append(("SoundCloud", bool(sc), "search works" if sc else "no results (update the downloader?)"))
+    it = catalog_search("Kataklysm Black Sheep", "song", 3)
+    out.append(("Apple Music (names, covers, previews)", bool(it), "works" if it else "no answer"))
+    return out
 
 
 # -- Colours (same layout as the Android app, in green) --------------------------------------------
@@ -4368,8 +5002,14 @@ class SevbyApp(_SevbyBase):
     def _run_job(self, job: dict):
         out_dir = job["out_dir"]
         source = job["source"]
+        cfg0 = load_config()
         opts = {"use_bc": source != "YouTube only", "use_yt": source != "Bandcamp only",
+                "use_sc": source != "Bandcamp only" and bool(job.get("soundcloud", cfg0.get("soundcloud", True))),
                 "free": False}
+        extras = {"lyrics": bool(cfg0.get("lyrics", False)), "even": bool(cfg0.get("even_volume", False)),
+                  "layout": cfg0.get("layout") if cfg0.get("layout") in ("flat", "artist_album") else "flat",
+                  "m3u": bool(cfg0.get("m3u", True))}
+        list_paths: list[str] = []
         QUALITY["best"] = str(job.get("quality", "")).startswith("Best")
         QUALITY["free"] = opts["free"]
         QUALITY["jamendo_id"] = job.get("jamendo_id", "") or ""
@@ -4481,6 +5121,10 @@ class SevbyApp(_SevbyBase):
                     c["fail"] += 1
                     self._new_failed.append((song, out_dir, job))
                 self._counts[{"ok": "ok", "skip": "skip", "dup": "skip"}.get(st, "fail")] += 1
+                if st == "ok" and res.get("path") and not STOP_EVENT.is_set():
+                    res["path"] = self._after_song(res["path"], song, res, out_dir, extras, state)
+                if st in ("ok", "skip") and res.get("path") and res["path"] not in list_paths:
+                    list_paths.append(res["path"])
                 self.sv_result(i, n, song, res)
                 if res.get("note"):
                     self.log(f"  => {res['note']}")
@@ -4495,12 +5139,35 @@ class SevbyApp(_SevbyBase):
             self.log(f"Folder: {out_dir}")
             if QUALITY["best"] and not stopped:
                 write_hq_links(out_dir, self.log)
+            if extras["m3u"] and list_paths and not stopped:
+                m3u = write_m3u(out_dir, name, list_paths)
+                if m3u:
+                    self.log(f"Playlist file: {os.path.basename(m3u)}")
             if not stopped:
                 job["_summary"] = summary
                 self.sv_summary("Done \u00b7 " + summary.replace(" \u00b7 ", " \u00b7 "))
         except Exception as e:
             self.log(f"Unexpected error: {e}")
 
+
+    def _after_song(self, path: str, song: str, res: dict, out_dir: str, extras: dict, state: dict) -> str:
+        """Optional extras on a freshly downloaded song: lyrics, even volume, Artist / Album folders.
+        Each one is best-effort: if it fails, the song stays exactly as downloaded."""
+        try:
+            if extras.get("even") and path.lower().endswith(".mp3"):
+                self.sv_step("Evening out the volume\u2026")
+                normalize_loudness(path, self.log)
+            if extras.get("lyrics"):
+                self.sv_step("Looking for lyrics\u2026")
+                add_lyrics(path, song, self.log)
+            if extras.get("layout") == "artist_album":
+                new = move_into_layout(out_dir, path)
+                if new != path:
+                    state.setdefault("tree", {}).setdefault(out_dir, {})[os.path.basename(new).lower()] = new
+                    path = new
+        except Exception as e:
+            self.log(f"  (extra step skipped: {e})")
+        return path
 
     def _worker(self, jobs: list):
         """Run one job, or a whole queue - strictly one after the other."""
