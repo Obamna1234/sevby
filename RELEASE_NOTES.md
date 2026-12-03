@@ -1,13 +1,14 @@
-## What's new in v1.0.6
-
-**Android – fixes updating to the new signing key**
-- v1.0.5 introduced a new signing key, but a mistake in how it was set up made Android 9 and newer refuse the update ("App not installed"). v1.0.6 fixes that: it installs over **v1.0.4 or v1.0.5** as a normal update, keeping your folder, settings and lists. Nothing was lost – phones simply stayed on their version.
-- Every release is now tested on an Android emulator by installing the previous versions and updating over them, so this can't happen again.
-- After this update, only updates signed with the new key can replace your app; the old key can no longer be used to update it.
-- The app itself is the same as v1.0.4.
+## What's new in v1.0.7
 
 **Windows / Linux / macOS**
-- No changes from v1.0.4.
+- The song box no longer glitches: the "Paste your songs here" hint disappears as soon as you click, typed text no longer runs under it, and typing a long list no longer lags. Selected text is easier to read, and Ctrl+Z undo works.
+- Songs get their official name more often:
+  - "Lustre - Blossom" (or just "Lustre Blossom") is saved as **"Lustre - Blossom, Part 1"** when that's the song's real name.
+  - Lines typed without " - " ("Artist Title" or "Title Artist") get the official "Artist - Title" name when they match a real song exactly.
+
+**Android**
+- The same official-name improvements as above.
+- Installs over v1.0.4, v1.0.5 and v1.0.6 as a normal update, keeping your folder, settings and lists (tested on an emulator before release).
 
 ---
 
