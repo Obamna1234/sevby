@@ -34,7 +34,7 @@ class SafetyTest {
             assets.joinToString(",") { (n, u) -> """{"name":"$n","browser_download_url":"$u"}""" } + "]}]"
 
     @Test fun updaterPrefersTheApkForThisVersion() {
-        val dl = "https://github.com/Obamna1234/sevby/releases/download/android-v1.0.4/"
+        val dl = "${AppUpdateData.RELEASE_DL}android-v1.0.4/"
         val json = release("android-v1.0.4",
             "SEVBY-1.0.5-dev.3-arm64-v8a.apk" to dl + "SEVBY-1.0.5-dev.3-arm64-v8a.apk",
             "SEVBY-1.0.4-arm64-v8a.apk" to dl + "SEVBY-1.0.4-arm64-v8a.apk")
