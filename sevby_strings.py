@@ -333,5 +333,13 @@ STRINGS = {
         'Download %1$d songs': '%1$d şarkı indir',
         '%1$d song added from %2$s': '%2$s listesinden %1$d şarkı eklendi',
         '%1$d songs added from %2$s': '%2$s listesinden %1$d şarkı eklendi',
+        'Audio quality': 'Ses kalitesi',
+        'Best available (M4A)': 'En iyisi (M4A)',
+        'Standard (MP3)': 'Standart (MP3)',
+        "Best keeps YouTube's original audio (no re-encoding) as M4A; Standard converts everything to MP3 (plays on any device)": "En iyisi YouTube'un orijinal sesini (yeniden kodlamadan) M4A olarak saklar; Standart her şeyi MP3'e çevirir (her cihazda çalar)",
+        'Jamendo + Internet Archive first': 'Önce Jamendo + Internet Archive',
+        'Creative Commons copies, lossless (FLAC) when found. Off by default': 'Creative Commons kopyalar, bulunursa kayıpsız (FLAC). Varsayılan olarak kapalı',
+        'Your own Jamendo Client ID (optional)': "Kendi Jamendo Client ID'niz (isteğe bağlı)",
+        'From devportal.jamendo.com': 'devportal.jamendo.com adresinden',
     },
 }
