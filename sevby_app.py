@@ -3568,13 +3568,15 @@ def app_pick_release(releases, include_pre: bool = False):
             ver = tag.lstrip("vV")
             if not re.match(r"\d", ver):
                 continue
-            url = ""
+            url = sums = ""
             for a in assets:
                 name = str(a.get("name") or "").lower()
-                if plat in name or (plat == "windows" and name.endswith(".exe")):
+                if not url and (plat in name or (plat == "windows" and name.endswith(".exe"))):
                     url = a.get("browser_download_url") or ""
-                    break
-            rel = {"version": ver, "page": r.get("html_url") or APP_REPO_URL + "/releases", "url": url}
+                if name == "sha256sums.txt":
+                    sums = a.get("browser_download_url") or ""
+            rel = {"version": ver, "page": r.get("html_url") or APP_REPO_URL + "/releases", "url": url,
+                   "sums": sums, "notes": str(r.get("body") or "")[:8000]}
             if best is None or app_ver_cmp(ver, best["version"]) > 0:
                 best = rel
         except Exception:
@@ -3595,6 +3597,102 @@ def app_latest_release():
         return True, app_pick_release(data, UPDATE_PRERELEASES)
     except Exception:
         return False, None
+
+
+APP_UPDATE_MAX = 400 * 1024 * 1024
+
+
+def _release_url_ok(url: str) -> bool:
+    """Only files attached to this project's own GitHub releases."""
+    return bool(url) and url.startswith(APP_REPO_URL + "/releases/download/") and "/../" not in url
+
+
+def can_self_update() -> bool:
+    """The packaged app on Windows or Linux can replace itself (on macOS the browser downloads the update)."""
+    if not getattr(sys, "frozen", False) or sys.platform == "darwin":
+        return False
+    d = os.path.dirname(os.path.abspath(sys.executable))
+    return os.access(d, os.W_OK)
+
+
+def cleanup_old_app() -> None:
+    try:
+        old = os.path.abspath(sys.executable) + ".old"
+        if getattr(sys, "frozen", False) and os.path.exists(old):
+            os.remove(old)
+    except OSError:
+        pass
+
+
+def install_app_update(rel: dict, progress=lambda f: None) -> tuple[bool, str]:
+    """Download the new version, check it against the release's SHA256SUMS.txt, and swap the program file.
+    Nothing is changed unless the download is complete and its checksum matches."""
+    url, sums_url = rel.get("url") or "", rel.get("sums") or ""
+    if not (_release_url_ok(url) and _release_url_ok(sums_url)):
+        return False, "This release has no checksums, so it can't be installed from inside the app."
+    if not can_self_update():
+        return False, "This copy can't update itself here."
+    exe = os.path.abspath(sys.executable)
+    tmp_zip = exe + ".download"
+    new = exe + ".new"
+    try:
+        req = urllib.request.Request(sums_url, headers={"User-Agent": APP_NAME})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            sums_text = r.read(65536).decode("utf-8", "replace")
+        zip_name = url.rsplit("/", 1)[-1]
+        want = ""
+        for line in sums_text.splitlines():
+            parts = line.strip().split()
+            if len(parts) >= 2 and parts[-1].lstrip("*") == zip_name and re.fullmatch(r"[0-9a-fA-F]{64}", parts[0]):
+                want = parts[0].lower()
+        if not want:
+            return False, "The checksum for this download is missing."
+        h = hashlib.sha256()
+        req = urllib.request.Request(url, headers={"User-Agent": APP_NAME})
+        with urllib.request.urlopen(req, timeout=60) as r, open(tmp_zip, "wb") as f:
+            total = int(r.headers.get("Content-Length") or 0)
+            got = 0
+            while True:
+                chunk = r.read(256 * 1024)
+                if not chunk:
+                    break
+                got += len(chunk)
+                if got > APP_UPDATE_MAX:
+                    raise ValueError("download too large")
+                h.update(chunk)
+                f.write(chunk)
+                if total:
+                    progress(min(1.0, got / total))
+        if h.hexdigest() != want:
+            return False, "The download didn't match its checksum, so it was thrown away."
+        import zipfile
+        base = os.path.basename(exe)
+        with zipfile.ZipFile(tmp_zip) as z:
+            member = next((n for n in z.namelist() if n.rstrip("/").split("/")[-1] == base and not n.endswith("/")), None)
+            if not member:
+                return False, "The update doesn't contain " + base
+            with z.open(member) as src, open(new, "wb") as dst:
+                shutil.copyfileobj(src, dst, 1024 * 1024)
+        if os.path.getsize(new) < 1024 * 1024:
+            return False, "The update looks incomplete."
+        if os.name == "nt":
+            if os.path.exists(exe + ".old"):
+                os.remove(exe + ".old")
+            os.replace(exe, exe + ".old")      # Windows lets a running program be renamed, not overwritten
+            os.replace(new, exe)
+        else:
+            os.chmod(new, 0o755)
+            os.replace(new, exe)
+        return True, ""
+    except Exception as e:
+        return False, f"Update failed: {e}"
+    finally:
+        for p in (tmp_zip, new):
+            try:
+                if os.path.exists(p):
+                    os.remove(p)
+            except OSError:
+                pass
 
 
 def download_ytdlp_update(tag: str) -> tuple[bool, str]:
@@ -3834,6 +3932,7 @@ class SevbyApp(_SevbyBase):
         self._line_info: dict = {}
         self._tree_index: dict = {}
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+        cleanup_old_app()
         self._build()
         self._bind_keys()
         self._setup_drag_drop()
@@ -5488,17 +5587,46 @@ class SevbyApp(_SevbyBase):
         notes.configure(state="disabled")
         ctk.CTkLabel(dlg.body, text=T("Your folder, settings and lists are kept."), text_color=C_MUTED, anchor="w").pack(fill="x")
 
+        bar = ctk.CTkProgressBar(dlg.body, height=6, progress_color=C_ACCENT, fg_color=C_SURFACE3)
+        msg = ctk.CTkLabel(dlg.body, text="", text_color=C_MUTED, anchor="w", wraplength=500, justify="left")
+        msg.pack(fill="x")
+
+        def browser():
+            dlg.destroy()
+            link = rel.get("page") or ""
+            if not link.startswith(APP_REPO_URL + "/"):
+                link = APP_REPO_URL + "/releases"
+            webbrowser.open(link)
+
         def go():
             if self.running and not messagebox.askokcancel(
                     APP_NAME, T("Updating closes SEVBY, which stops the download in progress. Resume carries on "
                                 "afterwards. Continue?")):
                 return
-            dlg.destroy()
-            link = rel.get("url") or rel.get("page") or ""
-            if not link.startswith(APP_REPO_URL + "/"):
-                link = APP_REPO_URL + "/releases"
-            webbrowser.open(link)
-        pill_btn(dlg.foot, T("Download update"), go, "primary").pack(side="right")
+            if not (can_self_update() and rel.get("sums")):
+                browser()
+                return
+            btn.configure(state="disabled", text=T("Downloading\u2026"))
+            bar.set(0)
+            bar.pack(fill="x", pady=(6, 0), before=msg)
+
+            def work():
+                ok, err = install_app_update(rel, lambda f: self.after(0, lambda: bar.set(f)))
+
+                def done():
+                    if ok:
+                        msg.configure(text=T("Installed. Restart SEVBY to use {v}.", v=rel["version"]),
+                                      text_color=C_ACCENT)
+                        btn.configure(state="normal", text=T("Restart now"), command=self.restart_app)
+                    else:
+                        msg.configure(text=T(err) + "  " + T("You can also download it from the website."),
+                                      text_color=C_ERR)
+                        btn.configure(state="normal", text=T("Open the website"), command=browser)
+                self.after(0, done)
+            threading.Thread(target=work, daemon=True).start()
+        btn = pill_btn(dlg.foot, T("Update now") if can_self_update() and rel.get("sums") else T("Download update"),
+                       go, "primary")
+        btn.pack(side="right")
         pill_btn(dlg.foot, T("Later"), dlg.destroy, "ghost").pack(side="right", padx=8)
 
     def show_about(self):

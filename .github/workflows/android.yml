@@ -74,6 +74,11 @@ jobs:
             echo "::warning::No SEVBY_KEYSTORE_BASE64 secret - APKs are signed with a throwaway debug key (normal for branches other than main). It must be installed after uninstalling SEVBY."
           fi
 
+      - name: Unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest
+
       - name: Build
         run: |
           chmod +x gradlew
