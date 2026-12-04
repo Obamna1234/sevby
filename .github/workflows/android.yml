@@ -161,7 +161,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false   # the push step passes its own token; scripts never see it
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: apks
       - name: Enable KVM for the emulator
