@@ -6,6 +6,7 @@ Hard checks (exit 1 on failure): a Bandcamp download with tags, reading a public
 a SoundCloud download, and LRCLIB lyrics. YouTube is reported but only warns, because GitHub's machines are
 often asked to "confirm you're not a bot" – that says nothing about the app on a home connection.
 """
+import json
 import os
 import sys
 import tempfile
@@ -78,7 +79,13 @@ def main():
     # 1b. Bandcamp's app API (the fallback when the page shows a browser check).
     try:
         bc = sa.search_bandcamp("Perturbator - Future Club")
-        stream = sa.bandcamp_stream_url(bc.get("band_id"), bc.get("track_id"))
+        stream = sa.bandcamp_stream_url(bc.get("band_id"), bc.get("track_id"), bc.get("url"))
+        try:
+            d = json.loads(sa._bc_get(f"https://bandcamp.com/api/mobile/24/tralbum_details?band_id={bc.get('band_id')}"
+                                      f"&tralbum_type=t&tralbum_id={bc.get('track_id')}"))
+            log(f"app API tracks: {str(d.get('tracks'))[:300]}")
+        except Exception as e:
+            log(f"app API: {e}")
         record("Bandcamp app stream", bool(stream), note=f"ids={bc.get('band_id')}/{bc.get('track_id')} "
                                                          f"stream={'yes' if stream else 'no'}")
     except Exception as e:
