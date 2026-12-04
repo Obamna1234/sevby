@@ -6,6 +6,8 @@ on:
     paths: ["android/**", ".github/workflows/android.yml"]
     tags: ["android-v*"]
   workflow_dispatch:
+  schedule:
+    - cron: "23 5 4 * *"   # monthly test build, 4th of the month 05:23 UTC (main, never publishes)
 
 jobs:
   apk:
