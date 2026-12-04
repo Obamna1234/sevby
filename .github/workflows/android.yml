@@ -130,7 +130,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android/update-test.sh io.github.obamna1234.sevby SEVBY out/SEVBY-${{ env.SEVBY_VERSION_NAME }}-x86_64.apk ${{ env.OLD_TAGS }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SEVBY-android-${{ env.SEVBY_VERSION_NAME }}
           path: out/*.apk
