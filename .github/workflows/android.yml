@@ -157,6 +157,8 @@ jobs:
       contents: write   # only to push the pictures to the ci-screens branch
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # the push step passes its own token; scripts never see it
       - uses: actions/download-artifact@v4
         with:
           path: apks

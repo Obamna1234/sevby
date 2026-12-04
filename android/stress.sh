@@ -11,13 +11,26 @@ log() { echo "[$(date +%T)] $*" | tee -a "$out/stress-log.txt"; }
 alive() { adb shell pidof "$pkg" >/dev/null 2>&1; }
 shot() { adb exec-out screencap -p > "$out/stress_$1.png" 2>/dev/null; }
 start() { adb shell am start -n "$act" "$@" >/dev/null 2>&1; sleep "${WAIT:-4}"; }
-share() { adb shell am start -a android.intent.action.SEND -t text/plain -n "$act" --es android.intent.extra.TEXT "$1" >/dev/null 2>&1; sleep 4; }
+share() {   # quoted for the phone's shell too, so the text arrives exactly as written
+  q=$(python3 -c 'import shlex,sys; print(shlex.quote(sys.argv[1]))' "$1")
+  adb shell "am start -a android.intent.action.SEND -t text/plain -n $act --es android.intent.extra.TEXT $q" >/dev/null 2>&1; sleep 4
+}
 tap() { adb shell input tap "$1" "$2"; sleep 0.4; }
 w=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${w%x*}; H=${w#*x}
 
 adb logcat -c
 log "screen ${W}x${H}"
 start
+dismiss_system() {   # the emulator's own "isn't responding" pop-ups (not SEVBY's): answer Wait
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  xy=$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c "
+import re,sys
+s=sys.stdin.read()
+m=re.search(r'resource-id=\"android:id/aerr_wait\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',s)
+print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else print('')")
+  [ -n "$xy" ] && adb shell input tap $xy
+}
+dismiss_system
 
 log "1. share: empty, emoji/RTL/control characters, a 3000-line list, a link, a hostile link"
 share " "
@@ -81,7 +94,7 @@ adb logcat -d -b crash > "$out/crash-buffer.txt" 2>/dev/null || true
 adb logcat -d > "$out/logcat-full.txt" 2>/dev/null || true
 problems=""
 grep -q "FATAL EXCEPTION" "$out/crash-buffer.txt" "$out/logcat-full.txt" 2>/dev/null && problems+="crash; "
-grep -qE "ANR in $pkg" "$out/logcat-full.txt" && problems+="app not responding; "
+grep -qE "ANR in $pkg( |$)" "$out/logcat-full.txt" && problems+="app not responding; "
 grep -qE "// (CRASH|NOT RESPONDING)" "$out/monkey.txt" && problems+="monkey saw a crash/ANR; "
 grep -qE "Monkey aborted|monkey aborted" "$out/monkey.txt" && problems+="monkey aborted; "
 alive || problems+="app not running at the end; "
