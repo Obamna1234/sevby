@@ -84,6 +84,28 @@ def main():
     except Exception as e:
         record("Bandcamp app stream", False, note=str(e))
 
+    # 1c. Diagnostics: what Bandcamp answers to the app API and the track page, plain and as a browser.
+    try:
+        import urllib.request as ur
+        bc = sa.search_bandcamp("Perturbator - Future Club")
+        api = (f"https://bandcamp.com/api/mobile/24/tralbum_details?band_id={bc.get('band_id')}"
+               f"&tralbum_type=t&tralbum_id={bc.get('track_id')}")
+        for label, url in (("app API", api), ("track page", bc.get("url"))):
+            try:
+                with ur.urlopen(ur.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r:
+                    body = r.read(400).decode("utf-8", "replace")
+                    log(f"plain {label}: {r.status} {body[:200]!r}")
+            except Exception as e:
+                log(f"plain {label}: {e}")
+            try:
+                from curl_cffi import requests as cr
+                r = cr.get(url, impersonate="chrome", timeout=20)
+                log(f"browser-like {label}: {r.status_code} {r.text[:200]!r}")
+            except Exception as e:
+                log(f"browser-like {label}: {e}")
+    except Exception as e:
+        log(f"diagnostics failed: {e}")
+
     # 2. YouTube only (warn only, see above).
     song("YouTube download", "Kataklysm - The Black Sheep", {"use_yt": True}, hard=False)
 
