@@ -176,7 +176,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           profile: pixel_6
-          script: bash android/screens.sh io.github.obamna1234.sevby ${{ env.APK }} screens
+          script: bash android/screens.sh io.github.obamna1234.sevby ${{ env.APK }} screens && bash android/stress.sh io.github.obamna1234.sevby screens
       - name: Put the pictures on the ci-screens branch
         run: |
           cd screens
@@ -188,3 +188,9 @@ jobs:
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screens
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Stress test result (crashes / freezes)
+        run: |
+          cat screens/stress-log.txt || true
+          cat screens/crash-excerpt.txt 2>/dev/null || true
+          grep -q '^PASS' screens/stress-result.txt
+
