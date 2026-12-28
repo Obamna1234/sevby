@@ -71,6 +71,8 @@ SEVBY looks for each song on **Bandcamp** first, and falls back to **YouTube** f
 
 Download the build for your system from the **Releases** page (`SEVBY-Windows.zip`, `SEVBY-Linux.zip` or `SEVBY-macOS.zip`), unzip it and run SEVBY. **Tested on Windows 10 (64-bit) and Ubuntu (via WSL2); macOS is untested.** On Linux or macOS you may need to make the file executable first (`chmod +x SEVBY`). Or run from source:
 
+Running from source needs Python 3.11 or newer.
+
 ```bash
 pip install -r requirements.txt
 python sevby_app.py
@@ -161,7 +163,7 @@ The `dist/` folder then contains `SEVBY` (or `SEVBY.exe`). The GitHub Actions wo
 
 ## Troubleshooting
 
-- **Downloads suddenly stop working (especially from YouTube)** - the sites change often, and the downloader inside SEVBY (yt-dlp) needs updating. Open **About & updates** and press the update button, then restart. The files on the **Releases** page are also rebuilt automatically every month with the newest yt-dlp. If it still doesn't work, please open an Issue. This is a hobby project maintained when time allows, so fixes are not guaranteed. Termux and source users can instead run `pip install -U yt-dlp`.
+- **Downloads suddenly stop working (especially from YouTube)** - the sites change often, and the downloader inside SEVBY (yt-dlp) needs updating. Open **About & updates** and press the update button, then restart. If it still doesn't work, please open an Issue. This is a hobby project maintained when time allows, so fixes are not guaranteed. Termux and source users can instead run `pip install -U yt-dlp`.
 - **"Bandcamp blocked / Client Challenge"** - Bandcamp sometimes shows a bot check. SEVBY then tries each artist's own Bandcamp page and uses YouTube for the rest.
 - **YouTube 403 errors** - update yt-dlp (see above).
 - **A copy of each run's log** is saved to `~/.sevby_log.txt` - attach it to bug reports.
