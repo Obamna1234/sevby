@@ -71,6 +71,8 @@ SEVBY looks for each song on **Bandcamp** first, and falls back to **YouTube** f
 
 Download the build for your system from the **Releases** page (`SEVBY-Windows.zip`, `SEVBY-Linux.zip` or `SEVBY-macOS.zip`), unzip it and run SEVBY. **Tested on Windows 10 (64-bit) and Ubuntu (via WSL2); macOS is untested.** On Linux or macOS you may need to make the file executable first (`chmod +x SEVBY`). Or run from source:
 
+Running from source needs Python 3.11 or newer.
+
 ```bash
 pip install -r requirements.txt
 python sevby_app.py
