@@ -13,6 +13,11 @@ These apply to every Claude session that works in this repository.
   up only on the owner's own computer.
 - Signing secrets are only given to builds of `main` and release tags – never to other branches or pull requests. Keep it so.
 - Every release gets an independent security review of what changed (see the release checklist below).
+- **Leave the original signing key alone for good.** `SEVBY_KEYSTORE_BASE64`, `SEVBY_KEYSTORE_PASSWORD`,
+  `SEVBY_KEY_ALIAS` and `SEVBY_KEY_PASSWORD` stay as repository secrets. The owner has no copies, so they can't be moved
+  to the `release` environment, and deleting them would permanently stop existing installs and Android 7-8 from updating.
+  The workflows only give them to `main`/tag builds that run in the `release` environment. Don't recommend moving,
+  rotating, extracting or deleting them again (owner's decision, 28 Dec 2026).
 
 ## Release checklist
 Follow the owner's checklist (claude.ai doc "Sevby and Sevby HQ Release Checklist"): tests and builds on every push; an
