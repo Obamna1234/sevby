@@ -1,0 +1,131 @@
+# Temporary: screenshots of the PUBLIC releases for the READMEs. No repository secrets, publishes no release.
+# Only the last job can write, and only to push the pictures to the screenshots-output branch.
+name: README screenshots
+on:
+  push:
+    branches: ["screenshots-capture"]
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, label: windows, zip: Windows }
+          - { os: ubuntu-latest, label: linux, zip: Linux }
+          - { os: macos-15-intel, label: macos, zip: macOS }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox xdotool x11-utils scrot tesseract-ocr python3-tk
+                   pip install pyautogui pytesseract pillow python-xlib ;;
+            Windows) choco install -y tesseract --no-progress; pip install pyautogui pytesseract pillow ;;
+            macOS) brew install tesseract; pip install pyautogui pytesseract pillow pyobjc-framework-Quartz ;;
+          esac
+      - name: Larger screen (Windows)
+        if: runner.os == 'Windows'
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Capture the released builds
+        shell: bash
+        run: |
+          set -u
+          run() {  # run <label> <repo> <tag> <asset> <sha256> <program> <config>
+            mkdir -p "rel/$1" && (cd "rel/$1" && bash "$GITHUB_WORKSPACE/screenshots-ci/get.sh" "$2" "$3" "$4" "$5" && unzip -q "$4")
+            exe="$PWD/rel/$1/$6"; [ "$RUNNER_OS" = Windows ] && exe="$exe.exe"; chmod +x "$exe"
+            if [ "$RUNNER_OS" = Linux ]; then
+              xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'openbox >/dev/null 2>&1 & sleep 2; python screenshots-ci/desktop.py "$@"' _ \
+                "$1" shots screenshots-ci/songs.txt "$7" "$exe" || true
+            else
+              python screenshots-ci/desktop.py "$1" shots screenshots-ci/songs.txt "$7" "$exe" || true
+            fi
+          }
+          case "${{ matrix.label }}" in
+            windows) a=3316f6a75536ccdfd1485b8e222049b1fa2c86d66523db5cbc4635927d6c37c9; b=96d531ffb08587299cdfc17c3be9cc5477b1a2b51f385b50d64dceecf6333711 ;;
+            linux)   a=0219fae533803ef4676e43d3ac33f7852811592a3b561424cf1a1dabe0571565; b=89a8c9ca5f2b00f7c5ebff88c52dab740020e5a7d476359ce27024f4636f6270 ;;
+            macos)   a=32a177c9de7ccb22cd5a2fcad644fd1012714acda8215e38e6230f59624e6edc; b=299b8da40a6752786250105c72194f41e67b012d00c8929ed1f4bf1044d2b091 ;;
+          esac
+          run "sevby-${{ matrix.label }}" sevby v1.0.7 "SEVBY-${{ matrix.zip }}.zip" $a SEVBY .sevby_config.json
+          run "hq-${{ matrix.label }}" sevby-hq v0.10.4-beta "SEVBY-HQ-${{ matrix.zip }}.zip" $b SEVBY-HQ .sevby_hq_config.json
+      - name: The unreleased beta, from source, one picture for comparison (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -q ffmpeg
+          pip install -r requirements.txt
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'openbox >/dev/null 2>&1 & sleep 2; HOME=$(mktemp -d) python screenshots-ci/desktop.py beta-linux shots screenshots-ci/songs.txt .sevby_config.json python sevby_app.py' || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: shots-${{ matrix.label }}
+          path: shots
+
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: sevby, repo: sevby, tag: v1.0.7, asset: SEVBY-1.0.7-x86_64.apk, pkg: io.github.obamna1234.sevby,
+              sha: 32800005ac4384798add536de17258e650cd43a36b64f523af8c8b39a9a1386b }
+          - { app: hq, repo: sevby-hq, tag: v0.10.4-beta, asset: SEVBY-HQ-0.10.4-beta-x86_64.apk, pkg: io.github.obamna1234.sevbyhq,
+              sha: e984fbb0b460fac2e6317d0c38b657639ebddc1da7ed66da556573fa1b09ec48 }
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash screenshots-ci/get.sh ${{ matrix.repo }} ${{ matrix.tag }} ${{ matrix.asset }} ${{ matrix.sha }}
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          profile: pixel_6
+          script: python3 screenshots-ci/android.py ${{ matrix.pkg }} ${{ matrix.asset }} ${{ matrix.app }}-android shots screenshots-ci/songs.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: shots-android-${{ matrix.app }}
+          path: shots
+
+  publish:
+    needs: [desktop, android]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only to push the pictures to screenshots-output
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: out
+          pattern: shots-*
+          merge-multiple: true
+      - name: Put the pictures on the screenshots-output branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b screenshots-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Screenshots of the public releases (run ${GITHUB_RUN_ID})"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots-output

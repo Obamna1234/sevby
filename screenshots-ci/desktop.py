@@ -1,0 +1,187 @@
+"""Screenshots of a released SEVBY / SEVBY HQ desktop build, driven by mouse clicks on what OCR finds.
+usage: desktop.py <label> <outdir> <songs.txt> <config name> <command...>"""
+import json, os, subprocess, sys, tempfile, time, traceback
+from pathlib import Path
+import pyautogui, pytesseract
+from PIL import Image, ImageOps
+
+label, out, songs, cfgname, *cmd = sys.argv[1:]
+out = Path(out).resolve(); out.mkdir(parents=True, exist_ok=True)
+WIN, MAC = sys.platform == "win32", sys.platform == "darwin"
+pyautogui.FAILSAFE = False
+if WIN:
+    import ctypes, ctypes.wintypes as wt
+    ctypes.windll.user32.SetProcessDPIAware()
+    exe = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    if os.path.exists(exe): pytesseract.pytesseract.tesseract_cmd = exe
+# neutral folders: no user name can appear in any picture
+music = Path("C:/Music" if WIN else "/Users/Shared/Music" if MAC else "/tmp/Music")
+music.mkdir(exist_ok=True)
+songfile = music.parent / "Road trip.txt" if WIN else music / "Road trip.txt"
+songfile.write_text(Path(songs).read_text(encoding="utf-8"), encoding="utf-8")
+(Path.home() / cfgname).write_text(json.dumps({"last_folder": str(music)}), encoding="utf-8")
+
+def note(*a):
+    s = " ".join(str(x) for x in a); print(s, flush=True)
+    with open(out / f"{label}-log.txt", "a", encoding="utf-8") as f: f.write(s + "\n")
+
+def screen():
+    if MAC:
+        p = os.path.join(tempfile.gettempdir(), "s.png")
+        subprocess.run(["screencapture", "-x", p], check=True)
+        im = Image.open(p).convert("RGB")
+        w = pyautogui.size()[0]
+        if im.width != w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        return im
+    return pyautogui.screenshot().convert("RGB")
+
+def windows():
+    """[(title, (x0, y0, x1, y1))] of visible windows."""
+    res = []
+    if WIN:
+        u = ctypes.windll.user32
+        def cb(h, _):
+            if u.IsWindowVisible(h):
+                b = ctypes.create_unicode_buffer(200); u.GetWindowTextW(h, b, 200)
+                r = wt.RECT(); ctypes.windll.dwmapi.DwmGetWindowAttribute(h, 9, ctypes.byref(r), ctypes.sizeof(r))
+                if b.value: res.append((b.value, (r.left, r.top, r.right, r.bottom)))
+            return True
+        u.EnumWindows(ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)(cb), 0)
+    elif MAC:
+        import Quartz
+        for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly, Quartz.kCGNullWindowID):
+            b = w["kCGWindowBounds"]
+            if w.get("kCGWindowLayer") == 0 and b["Height"] > 150:
+                title = w.get("kCGWindowName") or w.get("kCGWindowOwnerName") or ""
+                res.append((str(title), (int(b["X"]), int(b["Y"]), int(b["X"] + b["Width"]), int(b["Y"] + b["Height"]))))
+    else:
+        ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "."], capture_output=True, text=True).stdout.split()
+        for i in ids:
+            name = subprocess.run(["xdotool", "getwindowname", i], capture_output=True, text=True).stdout.strip()
+            info = subprocess.run(["xwininfo", "-frame", "-id", i], capture_output=True, text=True).stdout
+            v = {k.strip(): val.strip() for k, _, val in (l.partition(":") for l in info.splitlines())}
+            try:
+                x, y = int(v["Absolute upper-left X"]), int(v["Absolute upper-left Y"])
+                w, h = int(v["Width"]), int(v["Height"])
+            except (KeyError, ValueError): continue
+            if h > 150 and name: res.append((name, (x, y, x + w, y + h)))
+    return res
+
+def window(title_part):
+    for t, box in windows():
+        if title_part.lower() in t.lower(): return box
+    return None
+
+def lines(box):
+    im = screen().crop(box)
+    found = []
+    for invert in (True, False):
+        g = ImageOps.grayscale(im)
+        if invert: g = ImageOps.invert(g)
+        g = g.resize((g.width * 2, g.height * 2), Image.LANCZOS)
+        d = pytesseract.image_to_data(g, config="--psm 11", output_type=pytesseract.Output.DICT)
+        rows = {}
+        for i, word in enumerate(d["text"]):
+            if word.strip():
+                rows.setdefault((d["block_num"][i], d["par_num"][i], d["line_num"][i]), []).append(i)
+        for idx in rows.values():
+            found.append([(d["text"][i], box[0] + d["left"][i] / 2, box[1] + d["top"][i] / 2,
+                           d["width"][i] / 2, d["height"][i] / 2) for i in idx])
+    return found
+
+def find(phrase, box):
+    want = phrase.lower().split()
+    for row in lines(box):
+        words = [w[0].lower().strip(".,:…") for w in row]
+        for s in range(len(words) - len(want) + 1):
+            if all(want[k] in words[s + k] for k in range(len(want))):
+                a, b = row[s], row[s + len(want) - 1]
+                return (round((a[1] + b[1] + b[3]) / 2), round(a[2] + a[4] / 2))
+    return None
+
+def click(phrase, box, tries=3):
+    for _ in range(tries):
+        p = find(phrase, box)
+        if p:
+            pyautogui.moveTo(*p); time.sleep(.3); pyautogui.click(); time.sleep(1.5)
+            note("clicked", phrase, p); return True
+        time.sleep(2)
+    note("NOT FOUND:", phrase); return False
+
+def shot(name, box):
+    pyautogui.moveTo(5, 5); time.sleep(1.5)
+    screen().crop(box).save(out / f"{label}-{name}.png", optimize=True)
+    note("shot", name, box)
+
+def scroll(box, steps):
+    pyautogui.moveTo(box[2] - 40, (box[1] + box[3]) // 2)
+    for _ in range(abs(steps)):
+        pyautogui.scroll((-1 if steps > 0 else 1) * (360 if WIN else 5 if MAC else 3)); time.sleep(.15)
+    time.sleep(1.5)
+
+proc = subprocess.Popen(cmd)
+try:
+    main = None
+    for _ in range(60):
+        time.sleep(2)
+        main = window("Playlist to") or window("SEVBY")
+        if main: break
+    note("screen", pyautogui.size(), "windows", windows())
+    time.sleep(10)
+    main = window("Playlist to") or window("SEVBY")
+    pyautogui.click(main[0] + 300, main[1] + 12); time.sleep(1)
+    if label.startswith("beta"):
+        shot("home", main); raise SystemExit
+    shot("start", main)
+    # playlist import from a .txt file
+    if click("Import", main):
+        time.sleep(3)
+        if MAC:
+            pyautogui.hotkey("command", "shift", "g"); time.sleep(1.5)
+        pyautogui.write(str(songfile), interval=.03); time.sleep(1)
+        pyautogui.press("enter"); time.sleep(2)
+        if MAC: pyautogui.press("enter"); time.sleep(2)
+        shot("import", main)
+    if click("Apple Music", main):
+        time.sleep(2)
+        dlg = window("Apple Music playlist") or main
+        shot("apple-music", dlg)
+        if MAC: pyautogui.click(dlg[0] + 14, dlg[1] + 14)   # the window's red close button
+        else:
+            pyautogui.click(dlg[0] + 300, dlg[1] + 12); pyautogui.hotkey("alt", "f4")
+        time.sleep(2)
+    if click("Spotify playlist link", main):
+        shot("spotify", main)
+        click("Song list", main)
+    scroll(main, -60)
+    # settings live on the main page: folder, source (and quality in HQ)
+    for _ in range(12):
+        if find("YouTube only", main): break
+        scroll(main, 2)
+    shot("settings", main)
+    for _ in range(12):
+        if find("Start Download", main): break
+        scroll(main, 2)
+    if click("Start Download", main):
+        scroll(main, 12)
+        for i in range(60):
+            time.sleep(3)
+            if find("2 / 5", main) or find("3 / 5", main): break
+        shot("downloading", main)
+        for i in range(100):
+            time.sleep(5)
+            if find("Retry failed", main) or find("Done", main): break
+        shot("finished", main)
+    scroll(main, -60)
+    if click("About", main):
+        time.sleep(8)
+        dlg = window("About") or main
+        shot("about", dlg)
+except SystemExit:
+    pass
+except Exception:
+    note(traceback.format_exc())
+    screen().save(out / f"{label}-debug-fullscreen.png")
+finally:
+    proc.kill()
+    if WIN: subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
