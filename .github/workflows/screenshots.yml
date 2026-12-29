@@ -14,8 +14,6 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, label: windows, zip: Windows }
-          - { os: ubuntu-latest, label: linux, zip: Linux }
-          - { os: macos-15-intel, label: macos, zip: macOS }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -71,6 +69,7 @@ jobs:
           path: shots
 
   android:
+    if: false
     strategy:
       fail-fast: false
       matrix:

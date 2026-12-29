@@ -215,6 +215,11 @@ try:
         if find("YouTube only", main): break
         scroll(main, 2)
     shot("settings", main)
+    if label.startswith("hq"):
+        for _ in range(12):
+            if find("Jamendo Client ID", main): break
+            scroll(main, 1)
+        shot("quality", main)
     for _ in range(12):
         if find("Start Download", main): break
         scroll(main, 2)
