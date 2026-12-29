@@ -87,6 +87,9 @@ try:
         swipe(n=2); shot("finished")
     swipe(False, 6)
     if tap("about", wait=10):
-        shot("about"); swipe(); shot("about-more")
+        for _ in range(3):
+            if not find(text=r"Couldn.t check.*"): break
+            tap("updateYtdlp", wait=15)
+        shot("about")
 except Exception:
     note(traceback.format_exc()); shot("debug")

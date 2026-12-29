@@ -33,7 +33,8 @@ def screen():
         w = pyautogui.size()[0]
         if im.width != w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
         return im
-    return pyautogui.screenshot().convert("RGB")
+    from PIL import ImageGrab
+    return ImageGrab.grab().convert("RGB")
 
 def windows():
     """[(title, (x0, y0, x1, y1))] of visible windows."""
@@ -75,6 +76,25 @@ def window(title_part):
 def lines(box):
     im = screen().crop(box)
     found = []
+    if MAC:   # Apple's own text recognition (no extra install)
+        import Vision, Foundation, io
+        big = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+        buf = io.BytesIO(); big.save(buf, "PNG"); raw = buf.getvalue()
+        req = Vision.VNRecognizeTextRequest.alloc().init()
+        req.setUsesLanguageCorrection_(False)
+        data = Foundation.NSData.dataWithBytes_length_(raw, len(raw))
+        Vision.VNImageRequestHandler.alloc().initWithData_options_(data, None).performRequests_error_([req], None)
+        for obs in req.results() or []:
+            text = str(obs.topCandidates_(1)[0].string()); bb = obs.boundingBox()
+            x, w = bb.origin.x * im.width, bb.size.width * im.width
+            y, h = (1 - bb.origin.y - bb.size.height) * im.height, bb.size.height * im.height
+            row, pos = [], 0
+            for word in text.split():
+                pos = text.index(word, pos)
+                row.append((word, box[0] + x + w * pos / len(text), box[1] + y, w * len(word) / len(text), h))
+                pos += len(word)
+            found.append(row)
+        return found
     for invert in (True, False):
         g = ImageOps.grayscale(im)
         if invert: g = ImageOps.invert(g)

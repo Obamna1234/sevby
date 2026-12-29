@@ -32,7 +32,7 @@ jobs:
             Linux) sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox xdotool x11-utils scrot tesseract-ocr python3-tk
                    pip install pyautogui pytesseract pillow python-xlib ;;
             Windows) choco install -y tesseract --no-progress; pip install pyautogui pytesseract pillow ;;
-            macOS) brew install tesseract; pip install pyautogui pytesseract pillow pyobjc-framework-Quartz ;;
+            macOS) pip install pyautogui pytesseract pillow pyobjc-framework-Quartz pyobjc-framework-Vision ;;
           esac
       - name: Larger screen (Windows)
         if: runner.os == 'Windows'
@@ -42,7 +42,7 @@ jobs:
         run: |
           set -u
           run() {  # run <label> <repo> <tag> <asset> <sha256> <program> <config>
-            mkdir -p "rel/$1" && (cd "rel/$1" && bash "$GITHUB_WORKSPACE/screenshots-ci/get.sh" "$2" "$3" "$4" "$5" && unzip -q "$4")
+            mkdir -p "rel/$1" && (cd "rel/$1" && bash "$GITHUB_WORKSPACE/screenshots-ci/get.sh" "$2" "$3" "$4" "$5" && python -m zipfile -e "$4" .)
             exe="$PWD/rel/$1/$6"; [ "$RUNNER_OS" = Windows ] && exe="$exe.exe"; chmod +x "$exe"
             if [ "$RUNNER_OS" = Linux ]; then
               xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'openbox >/dev/null 2>&1 & sleep 2; python screenshots-ci/desktop.py "$@"' _ \
