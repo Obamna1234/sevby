@@ -1,0 +1,41 @@
+Using 5 songs from list/file.
+Saving into: C:\Music
+YouTube audio: Best available (original M4A kept, no re-encoding).
+----------------------------------------
+[1/5] Kevin MacLeod - Sneaky Snitch
+  -> Bandcamp: https://kevinmacleod.bandcamp.com/track/sneaky-snitch
+  Bandcamp download failed: ERROR: [Bandcamp] sneaky-snitch: The extractor is attempting impersonation, but no impersonate target is available. See  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+  Match: Sneaky Snitch (Kevin MacLeod) - Background Music (HD) [2:17] — Gaming Sound FX
+  FAIL: ERROR: [youtube] Pk9vPMurHVo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  => couldn't be downloaded
+----------------------------------------
+[2/5] Broke For Free - Night Owl
+  -> Bandcamp: https://brokeforfree.bandcamp.com/track/night-owl
+  Bandcamp download failed: ERROR: [Bandcamp] night-owl: The extractor is attempting impersonation, but no impersonate target is available. See  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+  Match: Broke For Free - Night Owl [3:21] — Broke For Free
+  FAIL: ERROR: [youtube] HmrveiykXNY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  => couldn't be downloaded
+----------------------------------------
+[3/5] Chris Zabriskie - Cylinder Five
+  -> Bandcamp: https://chriszabriskie.bandcamp.com/track/cylinder-five
+  Bandcamp download failed: ERROR: [Bandcamp] cylinder-five: The extractor is attempting impersonation, but no impersonate target is available. See  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+  Match: Cylinder Five [2:54] — Chris Zabriskie - Topic
+  FAIL: ERROR: [youtube] WkL35b2IOH4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  => couldn't be downloaded
+----------------------------------------
+[4/5] Chris Zabriskie - Cylinder Two
+  -> Bandcamp: https://chriszabriskie.bandcamp.com/track/cylinder-two
+  Bandcamp download failed: ERROR: [Bandcamp] cylinder-two: The extractor is attempting impersonation, but no impersonate target is available. See  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+  Match: Cylinder Two [3:48] — Chris Zabriskie - Topic
+  FAIL: ERROR: [youtube] W7Jn4r5Us0c: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  => couldn't be downloaded
+----------------------------------------
+[5/5] Chris Zabriskie - Cylinder Three
+  -> Bandcamp: https://chriszabriskie.bandcamp.com/track/cylinder-three
+  Bandcamp download failed: ERROR: [Bandcamp] cylinder-three: The extractor is attempting impersonation, but no impersonate target is available. See  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+  Match: Cylinder Three [2:47] — Chris Zabriskie - Topic
+  FAIL: ERROR: [youtube] 9acbFTWvCro: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  => couldn't be downloaded
+========================================
+Done. 0 downloaded · 5 failed.
+Folder: C:\Music
