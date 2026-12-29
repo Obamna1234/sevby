@@ -36,6 +36,7 @@ def tap(rid=None, text=None, tries=3, wait=2):
     note("NOT FOUND:", rid or text); return False
 
 def shot(name):
+    if find(text="Wait"): tap(text="Wait", tries=1, wait=5)   # emulator launcher pop-up
     time.sleep(2)
     (out / f"{label}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p")); note("shot", name)
 
@@ -62,6 +63,12 @@ try:
     sh("mkdir -p /sdcard/Music")
     sh(f"am start -n {pkg}/io.github.obamna1234.sevby.MainActivity"); time.sleep(20)
     for _ in range(3): tap(text="Wait", tries=1)
+    # About & updates first: install the newer downloader the app offers, as any user would
+    if tap("about", wait=12):
+        shot("about")
+        if tap("updateYtdlp", wait=45): shot("about-updated")
+        sh(f"am force-stop {pkg}")
+        sh(f"am start -n {pkg}/io.github.obamna1234.sevby.MainActivity"); time.sleep(12)
     shot("start")
     if tap("loadTxt", wait=4):
         if not tap(text=r"Road trip\.txt", tries=2, wait=4):
@@ -85,11 +92,5 @@ try:
             if find(text="Start Download") or find("retryFailed"): break
             swipe(False); swipe(); time.sleep(5)
         swipe(n=2); shot("finished")
-    swipe(False, 6)
-    if tap("about", wait=10):
-        for _ in range(3):
-            if not find(text=r"Couldn.t check.*"): break
-            tap("updateYtdlp", wait=15)
-        shot("about")
 except Exception:
     note(traceback.format_exc()); shot("debug")

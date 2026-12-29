@@ -133,48 +133,76 @@ def shot(name, box):
     screen().crop(box).save(out / f"{label}-{name}.png", optimize=True)
     note("shot", name, box)
 
+def launch():
+    return subprocess.Popen(cmd, start_new_session=not WIN)
+
+def stop(p):
+    if WIN:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+        subprocess.run(["taskkill", "/F", "/IM", Path(cmd[0]).name], capture_output=True)
+    else:
+        import signal
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+    time.sleep(5)
+
+def wait_main():
+    for _ in range(60):
+        time.sleep(2)
+        m = window("Playlist to") or window("SEVBY")
+        if m: break
+    time.sleep(12)
+    m = window("Playlist to") or window("SEVBY")
+    pyautogui.click(m[0] + 300, m[1] + 12); time.sleep(1)
+    return m
+
+def close(dlg):
+    if MAC: pyautogui.click(dlg[0] + 14, dlg[1] + 14)   # the window's red close button
+    else:
+        pyautogui.click(dlg[0] + 200, dlg[1] + 12); pyautogui.hotkey("alt", "f4")
+    time.sleep(2)
+
 def scroll(box, steps):
     pyautogui.moveTo(box[2] - 40, (box[1] + box[3]) // 2)
     for _ in range(abs(steps)):
         pyautogui.scroll((-1 if steps > 0 else 1) * (360 if WIN else 5 if MAC else 3)); time.sleep(.15)
     time.sleep(1.5)
 
-proc = subprocess.Popen(cmd)
+if MAC:   # keep the Dock out of the window pictures
+    subprocess.run("defaults write com.apple.dock autohide -bool true; killall Dock", shell=True)
+proc = launch()
 try:
-    main = None
-    for _ in range(60):
-        time.sleep(2)
-        main = window("Playlist to") or window("SEVBY")
-        if main: break
+    main = wait_main()
     note("screen", pyautogui.size(), "windows", windows())
-    time.sleep(10)
-    main = window("Playlist to") or window("SEVBY")
-    pyautogui.click(main[0] + 300, main[1] + 12); time.sleep(1)
     if label.startswith("beta"):
-        shot("home", main); raise SystemExit
+        for t, b in windows():
+            if t == "Language": close(b)
+        shot("home", window("SEVBY")); raise SystemExit
+    # About & updates first: it offers the newer downloader, which we install as any user would
+    if click("About", main):
+        time.sleep(10)
+        dlg = window("About") or main
+        shot("about", dlg)
+        if click("Update to", dlg, 2):
+            for _ in range(40):
+                time.sleep(3)
+                if find("Restart now", dlg): break
+            shot("about-updated", dlg)
+        stop(proc); proc = launch(); main = wait_main()
     shot("start", main)
     # playlist import from a .txt file
     if click("Import", main):
         time.sleep(3)
-        if MAC:
-            pyautogui.hotkey("command", "shift", "g"); time.sleep(1.5)
+        if MAC: pyautogui.hotkey("command", "shift", "g"); time.sleep(1.5)
         pyautogui.write(str(songfile), interval=.03); time.sleep(1)
         pyautogui.press("enter"); time.sleep(2)
-        if MAC: pyautogui.press("enter"); time.sleep(2)
+        if MAC: pyautogui.press("enter")
+        time.sleep(6); pyautogui.click(main[0] + 300, main[1] + 12)
         shot("import", main)
     if click("Apple Music", main):
         time.sleep(2)
         dlg = window("Apple Music playlist") or main
-        shot("apple-music", dlg)
-        if MAC: pyautogui.click(dlg[0] + 14, dlg[1] + 14)   # the window's red close button
-        else:
-            pyautogui.click(dlg[0] + 300, dlg[1] + 12); pyautogui.hotkey("alt", "f4")
-        time.sleep(2)
-    if click("Spotify playlist link", main):
-        shot("spotify", main)
-        click("Song list", main)
-    scroll(main, -60)
-    # settings live on the main page: folder, source (and quality in HQ)
+        shot("apple-music", dlg); close(dlg)
     for _ in range(12):
         if find("YouTube only", main): break
         scroll(main, 2)
@@ -183,25 +211,29 @@ try:
         if find("Start Download", main): break
         scroll(main, 2)
     if click("Start Download", main):
-        scroll(main, 12)
+        scroll(main, 14)
         for i in range(60):
-            time.sleep(3)
-            if find("2 / 5", main) or find("3 / 5", main): break
+            if find("2 / 5", main) or find("3 / 5", main) or find("4 / 5", main): break
+            time.sleep(1)
         shot("downloading", main)
-        for i in range(100):
-            time.sleep(5)
-            if find("Retry failed", main) or find("Done", main): break
+        for i in range(80):
+            time.sleep(4)
+            if find("Open the folder", main) or find("Retry failed", main): break
+        time.sleep(3)
+        if find("Open the folder", main):
+            if not click("No", main, 1):
+                pyautogui.press("esc" if MAC else "n"); time.sleep(2)
         shot("finished", main)
-    scroll(main, -60)
-    if click("About", main):
-        time.sleep(8)
-        dlg = window("About") or main
-        shot("about", dlg)
+    scroll(main, -80)
+    if click("Spotify playlist link", main):
+        shot("spotify", main)
 except SystemExit:
     pass
 except Exception:
     note(traceback.format_exc())
     screen().save(out / f"{label}-debug-fullscreen.png")
 finally:
-    proc.kill()
-    if WIN: subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+    stop(proc)
+    log = Path.home() / cfgname.replace("config.json", "log.txt")
+    if log.exists():
+        (out / f"{label}-app-log.txt").write_text(log.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
