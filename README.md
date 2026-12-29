@@ -1,39 +1,38 @@
-***Beta: Windows is the best-tested build. Linux was lightly tested on Ubuntu (WSL2); macOS is untested. The Android app is new (beta).***
+***Beta: Windows is the best-tested build. macOS and Linux are only lightly checked. The Android app is new (beta).***
+
+> **Known problem in v1.0.7 (Windows, macOS, Linux):** downloads from Bandcamp fail, so songs come from YouTube instead, and *Bandcamp only* does not work. The Android app is not affected.
 
 # SEVBY: Playlist to MP3
 
-*Screenshots show the Windows version (last two images: Android). Linux was tested on Ubuntu (via WSL2) and macOS is untested, so they may look slightly different.*
-
-<p align="center">
-<img width="760" height="929" alt="image" src="https://github.com/user-attachments/assets/12c0eaf7-1d8e-4cd7-9865-ce3a48851911" />
-<br><em>SEVBY v1.0.1 importing a .txt file playlist</em>
-</p>
-
-<p align="center">
-<img width="758" height="927" alt="image" src="https://github.com/user-attachments/assets/d1d5add3-f3ca-4372-b6f2-f82ff9546723" />
-<br><em>SEVBY v1.0.1 downloading from an imported .txt file playlist</em>
-</p>
-
-<p align="center">
-<img width="760" height="929" alt="image" src="https://github.com/user-attachments/assets/a98e06d5-1215-4a13-ad66-3e6b109f7abd" />
-<br><em>SEVBY v1.0.1 UI for pasting a Spotify URL playlist and the Client ID "What is this" pop up window</em>
-</p>
-
-<p align="center">
-<img width="759" height="929" alt="image" src="https://github.com/user-attachments/assets/1f9e483e-9f6e-4be8-93b8-c954c35b3306" />
-<br><em>SEVBY v1.0.1 exporting an Apple Music playlist URL to .txt &amp; automatically pasting into the text box</em>
-</p>
-
-<p align="center">
-<img width="758" height="929" alt="image" src="https://github.com/user-attachments/assets/e3a7f254-545c-4fec-a6d2-28ce09e5202f" />
-<br><em>SEVBY v1.0.1 About &amp; Updates window</em>
-</p>
+*Real screenshots of SEVBY v1.0.7, the public release, running on GitHub's Windows, macOS (Intel), Linux and Android-emulator machines, with freely licensed sample songs.*
 
 <table align="center">
 <tr>
-<td align="center"><img width="250" alt="SEVBY importing a .txt playlist" src="https://github.com/user-attachments/assets/3e2426d5-14e5-4eea-8328-9047cf6a0596" /><br><em>SEVBY for Android (beta)<br>importing a .txt file playlist</em></td>
-<td align="center"><img width="250" alt="SEVBY downloading from an imported playlist" src="https://github.com/user-attachments/assets/59059085-c2f2-4a3b-8d99-0fb7766f69e3" /><br><em>SEVBY for Android (beta)<br>downloading from an imported .txt file playlist</em></td>
-<td align="center"><img width="250" alt="SEVBY About and Updates window" src="https://github.com/user-attachments/assets/d3125963-e9c7-48e0-92b7-fb39781eec21" /><br><em>SEVBY for Android (beta)<br>About &amp; Updates window</em></td>
+<td align="center" valign="top"><img src="docs/screenshots/windows-main.png" width="380" alt="SEVBY on Windows with an imported song list"><br><em>Windows: an imported .txt list</em></td>
+<td align="center" valign="top"><img src="docs/screenshots/windows-spotify.png" width="380" alt="Spotify playlist link on Windows"><br><em>Windows: Spotify playlist link</em></td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/windows-apple-music.png" width="380" alt="Apple Music link window"><br><em>Windows: Apple Music link</em></td>
+<td align="center" valign="top"><img src="docs/screenshots/windows-about.png" width="300" alt="About and updates window"><br><em>Windows: About &amp; updates</em></td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/macos-main.png" width="380" alt="SEVBY on macOS"><br><em>macOS</em></td>
+<td align="center" valign="top"><img src="docs/screenshots/linux-main.png" width="380" alt="SEVBY on Linux"><br><em>Linux</em></td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/android-import.png" width="200" alt="Android: imported list"><br><em>Android: imported list</em></td>
+<td align="center" valign="top"><img src="docs/screenshots/android-downloading.png" width="200" alt="Android: downloading"><br><em>Android: downloading</em></td>
+<td align="center" valign="top"><img src="docs/screenshots/android-finished.png" width="200" alt="Android: finished"><br><em>Android: finished</em></td>
+<td align="center" valign="top"><img src="docs/screenshots/android-about.png" width="200" alt="Android: About and updates"><br><em>Android: About &amp; updates</em></td>
 </tr>
 </table>
 
@@ -47,8 +46,8 @@ SEVBY looks for each song on **Bandcamp** first, and falls back to **YouTube** f
 | Where | How |
 |---|---|
 | **Windows** | Download `SEVBY-Windows.zip` from the **Releases** page, unzip it and run `SEVBY.exe` |
-| **Android** | Download the APK from the **SEVBY for Android** release on the Releases page (marked *Pre-release*; see [Android](#android) below) |
-| **Linux / macOS** | Download `SEVBY-Linux.zip` or `SEVBY-macOS.zip` from the Releases page (beta; Linux lightly tested, macOS untested), or run from source |
+| **Android** | Download the APK from the latest release on the **Releases** page (see [Android](#android) below) |
+| **Linux / macOS** | Download `SEVBY-Linux.zip` or `SEVBY-macOS.zip` from the Releases page (beta; the Linux build needs glibc 2.42 or newer, e.g. Ubuntu 25.10+; the macOS build is for Intel), or run from source |
 | **Any computer** | Run from source with Python (see [Quick start](#quick-start)) |
 
 ## What it does
@@ -69,7 +68,7 @@ SEVBY looks for each song on **Bandcamp** first, and falls back to **YouTube** f
 
 ## Quick start
 
-Download the build for your system from the **Releases** page (`SEVBY-Windows.zip`, `SEVBY-Linux.zip` or `SEVBY-macOS.zip`), unzip it and run SEVBY. **Tested on Windows 10 (64-bit) and Ubuntu (via WSL2); macOS is untested.** On Linux or macOS you may need to make the file executable first (`chmod +x SEVBY`). Or run from source:
+Download the build for your system from the **Releases** page (`SEVBY-Windows.zip`, `SEVBY-Linux.zip` or `SEVBY-macOS.zip`), unzip it and run SEVBY. **Tested on Windows 10 (64-bit). The Linux build needs glibc 2.42 or newer (Ubuntu 25.10 or later; it does not start on 24.04, so run from source there). The macOS build is an Intel build that has only had an automated start-up check.** On Linux or macOS you may need to make the file executable first (`chmod +x SEVBY`). Or run from source:
 
 Running from source needs Python 3.11 or newer.
 
@@ -84,8 +83,7 @@ From source you also need **ffmpeg** (put `ffmpeg.exe` / `ffmpeg` next to `sevby
 
 ## Android
 
-**SEVBY for Android** is a proper app (no Termux needed). Get the APK from the **Releases** page: look for the newest
-release named *SEVBY for Android* (tag `android-v…`). Open the APK on your phone and allow installing apps from your browser or Files app when asked. Android 7.0+.
+**SEVBY for Android** is a proper app (no Termux needed). Get the APK from the latest release on the **Releases** page. Open the APK on your phone and allow installing apps from your browser or Files app when asked. Android 7.0+.
 
 **Which APK?**
 
@@ -119,7 +117,7 @@ Spotify requires every app to have its own Client ID. You only do this once. **S
 3. Under **Redirect URIs** add exactly `http://127.0.0.1:8888` and click **Add**.
 4. Tick **Web API**, agree to the terms, and save.
 5. Open the app's **Settings** and copy the **Client ID**.
-6. In SEVBY choose *Spotify playlist link*, paste the playlist link and the Client ID, pick a save folder and press **Start**.
+6. In SEVBY choose *Spotify playlist link*, paste the playlist link and the Client ID, pick a save folder and press **Start Download**.
 
 The first time, your browser opens so you can log in to Spotify and approve access (this is what allows private playlists). It's remembered afterwards. No Client Secret is needed. You can use the same Client ID on other devices, such as your phone.
 
@@ -189,7 +187,7 @@ Full licence details: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 SEVBY is unsigned and built with PyInstaller, so some antivirus programs (e.g. AVG/Avast, Windows Defender) may flag or delay it as an unknown file. This is a common false positive for PyInstaller apps. The full source code is in this repo and the release files are built automatically by the GitHub Actions workflow. You can also run it from source (see Quick start).
 
-VirusTotal scan of SEVBY v1.0.1 (Windows), 8 October 2026: [view the report](https://www.virustotal.com/gui/file/74e51215a985437684d0de81f249ec28744078b7cb0bf6e8407c19ebb8129220). At the time of the scan, 3 of 69 engines flagged it (generic detections from smaller vendors: Bkav Pro, McAfee Scanner and Zillya). Microsoft, Kaspersky, Sophos, Symantec, Malwarebytes, Trend Micro and the other major engines did not. This is a common false positive for PyInstaller programs. Scanners update their detections over time, so results can change. The report is for that exact file: every new build is a new file, so if the download on the Releases page has been rebuilt since, its result can differ. To check a download yourself, upload it to <https://www.virustotal.com>.
+To check a download yourself, upload it to <https://www.virustotal.com>.
 
 ## Where the music comes from (and what SEVBY does not do)
 
