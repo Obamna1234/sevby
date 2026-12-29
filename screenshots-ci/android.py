@@ -53,6 +53,7 @@ def scroll_to(rid):
 try:
     note(adb("install", "-r", apk).decode())
     sh(f"pm grant {pkg} android.permission.POST_NOTIFICATIONS")
+    sh("settings put global hide_error_dialogs 1")   # no "launcher isn't responding" pop-ups over the app
     # clean status bar (Android's own demo mode)
     sh("settings put global sysui_demo_allowed 1")
     for c in ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false",
@@ -82,15 +83,13 @@ try:
             tap(text="Show roots"); tap(text=r"(sdk_gphone.*|Android SDK.*|Pixel.*|Internal storage)", wait=3)
         tap(text="Music", wait=3); tap(text="Use this folder"); tap(text="Allow", wait=3)
     scroll_to("srcYoutube"); swipe(); shot("settings")
-    if scroll_to("start") and tap("start", wait=3):
-        swipe(n=2)
-        for _ in range(60):
-            if find(text=r".*\b[23] ?/ ?5\b.*"): break
-            time.sleep(3)
-        shot("downloading")
+    if scroll_to("start") and tap("start", wait=0):
+        swipe()
+        for i in range(1, 7):
+            (out / f"{label}-downloading{i}.png").write_bytes(adb("exec-out", "screencap", "-p")); time.sleep(.5)
         for _ in range(100):
             if find(text="Start Download") or find("retryFailed"): break
-            swipe(False); swipe(); time.sleep(5)
+            time.sleep(5)
         swipe(n=2); shot("finished")
 except Exception:
     note(traceback.format_exc()); shot("debug")

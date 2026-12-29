@@ -183,7 +183,12 @@ try:
         time.sleep(10)
         dlg = window("About") or main
         shot("about", dlg)
-        if click("Update to", dlg, 2):
+        got = click("Update to", dlg, 1)
+        if not got:
+            p = find("Update available", dlg)
+            if p:
+                pyautogui.click((dlg[0] + dlg[2]) // 2, p[1] + 40); got = True; note("clicked under status", p)
+        if got:
             for _ in range(40):
                 time.sleep(3)
                 if find("Restart now", dlg): break
@@ -203,6 +208,9 @@ try:
         time.sleep(2)
         dlg = window("Apple Music playlist") or main
         shot("apple-music", dlg); close(dlg)
+    back = find("Song list", main)
+    if back and click("Spotify playlist link", main):
+        shot("spotify", main); pyautogui.click(*back); time.sleep(2)
     for _ in range(12):
         if find("YouTube only", main): break
         scroll(main, 2)
@@ -210,23 +218,19 @@ try:
     for _ in range(12):
         if find("Start Download", main): break
         scroll(main, 2)
-    if click("Start Download", main):
+    started = click("Start Download", main, 1)
+    if not started:
+        p = find("Open folder", main)
+        if p:
+            pyautogui.click(main[0] + int((main[2] - main[0]) * .4), p[1] - 45); started = True; note("clicked above Open folder", p)
+    if started:
         scroll(main, 14)
-        for i in range(60):
-            if find("2 / 5", main) or find("3 / 5", main) or find("4 / 5", main): break
-            time.sleep(1)
-        shot("downloading", main)
+        for i in range(1, 5):   # several early frames; the best one is picked by eye
+            shot(f"downloading{i}", main)
         for i in range(80):
             time.sleep(4)
-            if find("Open the folder", main) or find("Retry failed", main): break
+            if find("Retry failed", main) or find("Open the folder", main): break
         time.sleep(3)
-        if find("Open the folder", main):
-            if not click("No", main, 1):
-                pyautogui.press("esc" if MAC else "n"); time.sleep(2)
-        shot("finished", main)
-    scroll(main, -80)
-    if click("Spotify playlist link", main):
-        shot("spotify", main)
 except SystemExit:
     pass
 except Exception:
