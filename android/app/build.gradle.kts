@@ -1,6 +1,6 @@
+// Kotlin is built into the Android Gradle Plugin since AGP 9 (the root build file only pins the Kotlin version).
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 // Release signing comes from environment variables (set by the GitHub workflow from repo secrets).
