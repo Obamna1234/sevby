@@ -2,6 +2,11 @@ name: Build SEVBY
 
 on:
   workflow_dispatch:
+    inputs:
+      refresh_draft:
+        description: "Rebuild the current version's DRAFT release from this commit (never publishes; ignored if the version is already published)"
+        type: boolean
+        default: false
   push:
     branches: ["main"]
     tags: ["v*"]
@@ -151,10 +156,11 @@ jobs:
       - name: Build
         run: python build.py
 
-      - name: Check the built app (every bundled part loads, ffmpeg runs)
+      - name: Check the built app (every bundled part loads, ffmpeg runs, a real Bandcamp download works)
         shell: bash
         env:
           SEVBY_SELFTEST_OUT: selftest.txt
+          SEVBY_SELFTEST_DOWNLOAD: "1"
         run: |
           code=0
           if [ "$RUNNER_OS" = "Windows" ]; then
@@ -189,18 +195,22 @@ jobs:
       - name: Decide whether to release (new VERSION, no existing tag)
         id: decide
         env:
-          HAS_KEY: ${{ secrets.SEVBY_KEYSTORE_BASE64 != '' && 'yes' || '' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_draft && 'true' || '' }}
         run: |
           V=$(grep -m1 '^VERSION = ' sevby_app.py | sed 's/.*"\(.*\)".*/\1/')
           echo "version=$V" >> "$GITHUB_OUTPUT"
           # A release (or draft) for this version already exists: nothing to do. (A draft has no tag until it's
           # published, so without this every push to main would rebuild and re-test it for nothing.)
-          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          # Exception: run by hand with "refresh_draft", a DRAFT is rebuilt from this commit (it stays a draft).
+          if [ "$(gh release view "v$V" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ] \
+             && [ "$REFRESH" = "true" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"; echo "refresh=true" >> "$GITHUB_OUTPUT"
+            echo "v$V is a draft - rebuilding it from this commit (it stays a draft)"
+          elif gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "go=false" >> "$GITHUB_OUTPUT"
             echo "v$V already has a release (or draft) - nothing to do"
-          elif git ls-remote --tags origin "refs/tags/v$V" | grep -q . \
-             && { [ -z "$HAS_KEY" ] || git ls-remote --tags origin "refs/tags/android-v$V" | grep -q .; }; then
+          elif git ls-remote --tags origin "refs/tags/v$V" | grep -q .; then
             echo "go=false" >> "$GITHUB_OUTPUT"
             echo "v$V already released - nothing to do"
           else
@@ -282,8 +292,26 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           latest=$(gh release list --limit 30 --json tagName,isDraft --jq '[.[] | select(.isDraft|not) | select(.tagName | startswith("android-") | not)][0].tagName // empty')
-          # v1.0.4 = the last release signed only with the original key (what most phones had before the key change)
-          echo "OLD_TAGS=$(printf '%s\n' v1.0.4 $latest | sort -u | tr '\n' ' ')" >> "$GITHUB_ENV"
+          echo "OLD_TAGS=$RUNNER_TEMP/SEVBY-1.0.4-x86_64.apk $latest" >> "$GITHUB_ENV"
+      # v1.0.4 = the last version signed only with the original key (what phones had before the key change).
+      # Its release was deleted, so it is rebuilt here from its git tag and signed with the original key,
+      # exactly as v1.0.4 was. The update test then installs it and updates it to this build.
+      - name: Rebuild v1.0.4 from its tag (original key only) for the update test
+        if: steps.decide.outputs.go == 'true' && env.SEVBY_KEYSTORE != ''
+        env:
+          SEVBY_KEYSTORE_PASSWORD: ${{ secrets.SEVBY_KEYSTORE_PASSWORD }}
+          SEVBY_KEY_ALIAS: ${{ secrets.SEVBY_KEY_ALIAS }}
+          SEVBY_KEY_PASSWORD: ${{ secrets.SEVBY_KEY_PASSWORD }}
+          SEVBY_VERSION_NAME: "1.0.4"
+        run: |
+          git fetch --no-tags --depth 1 origin "+refs/tags/v1.0.4:refs/tags/v1.0.4"
+          git worktree add --detach "$RUNNER_TEMP/v104" v1.0.4
+          cd "$RUNNER_TEMP/v104/android" && chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-x86_64-release.apk "$RUNNER_TEMP/SEVBY-1.0.4-x86_64.apk"
+          # Show it is signed with the original key only (fingerprint is public, not a secret).
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs \
+            "$RUNNER_TEMP/SEVBY-1.0.4-x86_64.apk" | grep -i "SHA-256 digest"
+          cd - >/dev/null && git worktree remove --force "$RUNNER_TEMP/v104"
       - name: Enable KVM for the emulator
         if: steps.decide.outputs.go == 'true' && env.SEVBY_KEYSTORE != ''
         run: |
@@ -306,6 +334,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           V: ${{ steps.decide.outputs.version }}
+          REFRESH: ${{ steps.decide.outputs.refresh }}
         run: |
           [ -f RELEASE_NOTES.md ] || printf 'SEVBY v%s\n' "$V" > RELEASE_NOTES.md
           files=(SEVBY-Windows.zip SEVBY-Linux.zip SEVBY-macOS.zip)
@@ -320,16 +349,14 @@ jobs:
           # release, but only the owner sees it until they press Publish. (Apps already out there offer every
           # published release, test versions included, so a public test would reach everyone at once.)
           draft=(); head -1 RELEASE_NOTES.md | grep -qi '(test version)' && draft=(--draft)
-          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --target "$GITHUB_SHA" --title "SEVBY v$V" \
-            "${draft[@]}" --notes-file RELEASE_NOTES.md "${files[@]}"
-          # Copy of the APKs as an android-v… pre-release: SEVBY for Android 1.0.0-beta.5 and the v1.0.3 APK
-          # only look for android-v… releases, so this is how those phones hear about the update.
-          # (Pre-release + not Latest, so the desktop app and the repo page ignore it.)
-          apks=(apks/*.apk)
-          if [ ${#draft[@]} -eq 0 ] && [ ${#apks[@]} -gt 0 ] && ! gh release view "android-v$V" >/dev/null 2>&1; then
-            printf 'Same app as [SEVBY v%s](https://github.com/%s/releases/tag/v%s) – this copy is here so older SEVBY Android versions find the update.\n' \
-              "$V" "$GH_REPO" "$V" > android-notes.md
-            mkdir -p android-sums && (cd apks && sha256sum *.apk) > android-sums/SHA256SUMS.txt
-            gh release create "android-v$V" --target "$GITHUB_SHA" --title "SEVBY for Android $V" \
-              --prerelease --latest=false --notes-file android-notes.md "${apks[@]}" android-sums/SHA256SUMS.txt
+          if [ "$REFRESH" = "true" ]; then
+            # Rebuilding a draft: replace its files and notes. It stays a draft (only the owner can publish it).
+            [ "$(gh release view "v$V" --json isDraft --jq .isDraft)" = "true" ] || { echo "::error::v$V is not a draft"; exit 1; }
+            gh release upload "v$V" --clobber "${files[@]}"
+            gh release edit "v$V" --notes-file RELEASE_NOTES.md
+            gh release view "v$V" --json isDraft,assets --jq '"draft=\(.isDraft) files=\([.assets[].name]|join(", "))"'
+          else
+            gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --target "$GITHUB_SHA" --title "SEVBY v$V" \
+              "${draft[@]}" --notes-file RELEASE_NOTES.md "${files[@]}"
           fi
+          # (No more android-v… copies: no phone runs SEVBY 1.0.3 / Android 1.0.0-beta or older any more - owner, 29 Dec 2026.)
