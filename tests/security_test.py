@@ -49,6 +49,11 @@ with patch.object(sa, "_run_ytdlp_module", fake_run), patch.object(sa, "_run_ytd
     ok, _ = sa._download("x", d, "Tool", allow_cookies=False)
 check("a download that leaves a program fails and removes it", not ok and not os.listdir(d))
 
+# "best quality" downloads may pass through .webm before being converted; only a real one
+for name, data, want in (("W.webm", b"\x1aE\xdf\xa3" + b"\0" * 12, True), ("B.webm", b"MZ" + b"\0" * 14, False)):
+    open(os.path.join(d, name), "wb").write(data)
+    check("intermediate " + name, sa._new_audio_ok(d, name[0], set(), original=True) is want)
+
 # addresses
 for url in ("https://127.0.0.1/a", "https://10.1.2.3/a", "https://192.168.0.1/a", "https://169.254.169.254/a",
             "https://100.64.0.1/a", "https://[::1]/a", "https://[fe80::1]/a", "https://[::ffff:127.0.0.1]/a",

@@ -1529,7 +1529,7 @@ def _song_files(out_dir: str, safe: str) -> set:
         return set()
 
 
-def _new_audio_ok(out_dir: str, safe: str, before: set) -> bool:
+def _new_audio_ok(out_dir: str, safe: str, before: set, original: bool = False) -> bool:
     """Judge what this download added by content. Anything that isn't audio, a cover or lyrics is removed."""
     ok = True
     for name in _song_files(out_dir, safe) - before:
@@ -1537,7 +1537,11 @@ def _new_audio_ok(out_dir: str, safe: str, before: set) -> bool:
         if ext in net.IMAGE_EXTS or ext in (".lrc", ".txt"):
             continue
         path = os.path.join(out_dir, name)
-        if not net.is_audio_file(path):
+        good = net.is_audio_file(path)
+        if original and not good:      # in-between formats that _finalize_original turns into .m4a / .mp3
+            head = net.file_head(path)
+            good = (ext == ".webm" and head.startswith(b"\x1aE\xdf\xa3")) or (ext == ".mp4" and head[4:8] == b"ftyp")
+        if not good:
             ok = False
             try:
                 os.remove(path)
@@ -1583,7 +1587,7 @@ def _download(
     if STOP_EVENT.is_set() and not ok:
         _cleanup_partial(out_dir, safe)
         err = "stopped"
-    elif ok and not _new_audio_ok(out_dir, safe, before):
+    elif ok and not _new_audio_ok(out_dir, safe, before, original):
         return False, "the download wasn't an audio file, so it was removed"
     elif ok and embed and not original:
         _ensure_cover(out_dir, safe, _LAST_INFO.get("info"), log)
